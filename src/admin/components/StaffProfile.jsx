@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, IndianRupee, Plus, Wallet,
+  ArrowLeft, CalendarClock, ChevronDown, ChevronLeft, ChevronRight, File as FileIcon,
+  IndianRupee, Plus, Wallet,
 } from 'lucide-react';
 import s from '../CSS/StaffProfile.module.css';
 
@@ -95,6 +96,10 @@ function LinkCard({ area, title, onClick }) {
   );
 }
 
+function isSameDay(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
 /* =====================================================================
    ATTENDANCE VIEW  (calendar + report)
    ===================================================================== */
@@ -125,10 +130,6 @@ function buildReport(year, now) {
       percent: started ? 95 : 0,
     };
   });
-}
-
-function isSameDay(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
 // null = empty slot, Date = real day
@@ -495,15 +496,335 @@ function ActivityView({ staff, onBack }) {
 }
 
 /* =====================================================================
-   PROFILE (default export). Attendance + Activity open inside this
-   component, so StaffManagement.jsx needs no changes.
+   DOCUMENTS VIEW  (document cards + preview popup)
+   ===================================================================== */
+
+// dummy, replace with API. `pages` = image urls for the preview popup
+const documentList = [
+  { id: 'birth', title: 'Birth Certificate', file: 'birth-certificate.pdf', size: '1.5 mb', uploaded: 'Jun 20,2021', pages: [null, null] },
+  { id: 'aadhar', title: 'Aadhar card', file: 'aadhar.pdf', size: '1.5 mb', uploaded: 'Jun 20,2021', pages: [null, null] },
+  { id: 'other', title: 'Other Documents', file: 'other-docs.pdf', size: '1.5 mb', uploaded: 'Jun 20,2021', pages: [null, null] },
+  { id: 'tc', title: 'Transfer Certificate (TC)', file: 'TC.pdf', size: '1.5 mb', uploaded: 'Jun 20,2021', pages: [null, null] },
+];
+
+function PreviewModal({ doc, onClose, onPrint, onDownload }) {
+  const [page, setPage] = useState(0);
+  const total = doc.pages.length;
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') setPage((p) => Math.min(p + 1, total - 1));
+      if (e.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose, total]);
+
+  const src = doc.pages[page];
+
+  return (
+    <div className={s.overlay} onClick={onClose}>
+      <div
+        className={s.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${doc.title} preview`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={s.viewer}>
+          <span className={s.viewerCount}>{page + 1}/{total}</span>
+          {src ? <img src={src} alt={`${doc.title} page ${page + 1}`} className={s.viewerImg} /> : <span>Image</span>}
+          <div className={s.viewerDots}>
+            {doc.pages.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                className={`${s.dotBtn} ${i === page ? s.dotBtnActive : ''}`}
+                aria-label={`Page ${i + 1}`}
+                aria-current={i === page}
+                onClick={() => setPage(i)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className={s.modalFoot}>
+          <div className={s.fileRow}>
+            <FileIcon size={32} aria-hidden="true" />
+            <div>
+              <p className={s.fileName}>{doc.title}.pdf - {doc.size.replace(' mb', 'MB')}</p>
+              <p className={s.fileMeta}>Uploaded on {doc.uploaded}</p>
+            </div>
+          </div>
+          <div className={s.modalBtns}>
+            <button type="button" className={s.btn} onClick={() => onPrint(doc)}>Print</button>
+            <button type="button" className={s.btn} onClick={() => onDownload(doc)}>Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DocumentsView({ staff, onBack }) {
+  const [preview, setPreview] = useState(null);
+
+  const handleDownload = (doc) => {
+    // TODO: download doc.file for staff.id
+    console.log('download document', staff.id, doc.id);
+  };
+
+  const handlePrint = (doc) => {
+    // TODO: print doc for staff.id
+    console.log('print document', staff.id, doc.id);
+  };
+
+  return (
+    <div className={s.wrap}>
+      <BackButton onClick={onBack} label="Back to profile" />
+
+      <section className={s.card}>
+        <h2 className={s.cardTitle}>Documents</h2>
+
+        <ul className={s.docGrid}>
+          {documentList.map((d) => (
+            <li key={d.id} className={s.docCard}>
+              <h3 className={s.docTitle}>{d.title}</h3>
+              <div className={s.docThumb} />
+              <div className={s.fileRow}>
+                <FileIcon size={32} aria-hidden="true" />
+                <div>
+                  <p className={s.fileName}>{d.file}</p>
+                  <p className={s.fileMeta}>{d.size}</p>
+                </div>
+              </div>
+              <div className={s.docBtns}>
+                <button type="button" className={`${s.btn} ${s.btnBlock}`} onClick={() => setPreview(d)}>Preview</button>
+                <button type="button" className={`${s.btn} ${s.btnBlock}`} onClick={() => handleDownload(d)}>Download</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {preview && (
+        <PreviewModal
+          doc={preview}
+          onClose={() => setPreview(null)}
+          onPrint={handlePrint}
+          onDownload={handleDownload}
+        />
+      )}
+    </div>
+  );
+}
+
+/* =====================================================================
+   TIMETABLE VIEW  (laptop/tablet: weekly table, mobile: timeline)
+   ===================================================================== */
+
+const TT_DAYS = ['Mon', 'Tue', 'Wed', 'Thurs', 'Fri', 'Sat'];
+
+// 24h times. Shown as 12h (01:00 - 01:45)
+const PERIODS = [
+  { id: 'P1', from: '08:00', to: '08:45' },
+  { id: 'P2', from: '09:00', to: '09:45' },
+  { id: 'P3', from: '10:00', to: '10:45' },
+  { id: 'P4', from: '11:00', to: '11:45' },
+  { id: 'P5', from: '12:00', to: '12:45' },
+  { id: 'P6', from: '13:00', to: '13:45' },
+  { id: 'P7', from: '14:00', to: '14:45' },
+];
+
+// dummy, replace with API
+const CLASSES = {
+  XA: { name: 'Class X - A', room: 'Room 201', subject: 'Mathematics', students: 38 },
+  IXB: { name: 'Class IX - B', room: 'Room 203', subject: 'Mathematics', students: 36 },
+};
+
+// one row per period, Mon..Sat. null = free
+const GRID = [
+  ['XA', 'IXB', 'XA', 'IXB', 'XA', null],
+  ['XA', 'IXB', 'XA', 'IXB', 'XA', null],
+  ['XA', 'XA', 'IXB', 'XA', 'IXB', null],
+  ['XA', 'IXB', 'XA', 'IXB', 'XA', null],
+  ['XA', 'IXB', 'XA', 'IXB', 'XA', null],
+  [null, null, null, null, null, null],
+  [null, null, null, null, null, null],
+];
+
+const to12 = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return `${pad(h % 12 || 12)}:${pad(m)}`;
+};
+const toMins = (t) => {
+  const [h, m] = t.split(':').map(Number);
+  return h * 60 + m;
+};
+const rangeLabel = (p) => `${to12(p.from)} - ${to12(p.to)}`;
+
+function mondayOf(d) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+
+const addDays = (d, n) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+
+const fmtShort = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+// current period of a given day = lime. Past period on mobile = grey-green
+function slotState(date, period, now) {
+  if (date > now && !isSameDay(date, now)) return 'upcoming';
+  if (!isSameDay(date, now)) return 'done';
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (mins >= toMins(period.to)) return 'done';
+  if (mins >= toMins(period.from)) return 'now';
+  return 'upcoming';
+}
+
+function TimetableTable({ days, now }) {
+  return (
+    <div className={s.ttWrap}>
+      <table className={s.tt}>
+        <thead>
+          <tr>
+            <th scope="col" className={s.ttHead}>Time / Day</th>
+            {days.map((d, i) => (
+              <th key={i} scope="col" className={s.ttHead}>
+                <span>{fmtShort(d)}</span>
+                <span>{TT_DAYS[i]}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {PERIODS.map((p, pi) => (
+            <tr key={p.id}>
+              <th scope="row" className={`${s.ttHead} ${s.ttTime}`}>
+                <span>{p.id}</span>
+                <span>{rangeLabel(p)}</span>
+              </th>
+              {days.map((d, di) => {
+                const slot = GRID[pi][di] && CLASSES[GRID[pi][di]];
+                const current = slot && slotState(d, p, now) === 'now';
+                return (
+                  <td key={di} className={`${s.ttCell} ${current ? s.ttNow : ''} ${slot ? '' : s.ttEmpty}`}>
+                    {slot ? (
+                      <>
+                        <span>{slot.name}</span>
+                        <span>{slot.room}</span>
+                      </>
+                    ) : '-'}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TimetableTimeline({ days, now }) {
+  return (
+    <ul className={s.timeline}>
+      {days.map((d, di) => {
+        const items = PERIODS
+          .map((p, pi) => ({ p, slot: GRID[pi][di] && CLASSES[GRID[pi][di]] }))
+          .filter((x) => x.slot);
+        if (!items.length) return null;
+        return (
+          <li key={di} className={s.tlDay}>
+            <p className={s.tlDayLabel}>{TT_DAYS[di]}, {fmtShort(d)}</p>
+            <ul className={s.tlList}>
+              {items.map(({ p, slot }) => {
+                const done = slotState(d, p, now) === 'done';
+                return (
+                  <li key={p.id} className={`${s.tlItem} ${done ? s.tlItemDone : ''}`}>
+                    <div className={`${s.slot} ${done ? s.slotDone : ''}`}>
+                      <div className={s.slotHead}>
+                        <span>{slot.name}</span>
+                        <span>{rangeLabel(p)}</span>
+                      </div>
+                      <p className={s.slotBody}>Subject :<br />{slot.subject}</p>
+                      <p className={s.slotSub}>Room : {slot.room.replace('Room ', '')}</p>
+                      <p className={s.slotSub}>Students : {slot.students}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function TimetableView({ staff, onBack }) {
+  const mobile = useMediaQuery('(max-width: 640px)');
+  const now = useMemo(() => new Date(), []);
+  const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
+  // TODO: fetch the timetable of staff.id for weekStart
+
+  const days = useMemo(() => TT_DAYS.map((_, i) => addDays(weekStart, i)), [weekStart]);
+  const weekLabel = `${fmtShort(days[0])} - ${fmtShort(days[5])}, ${days[5].getFullYear()}`;
+
+  return (
+    <div className={s.wrap}>
+      <BackButton onClick={onBack} label="Back to profile" />
+
+      {mobile ? (
+        <>
+          <div className={`${s.monthBar} ${s.weekBar}`}>
+            <button type="button" className={s.monthBtn} onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="Previous week">
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <span className={s.monthLabel} aria-live="polite">{weekLabel}</span>
+            <button type="button" className={s.monthBtn} onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="Next week">
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+          </div>
+          <section className={s.card}>
+            <TimetableTimeline days={days} now={now} />
+          </section>
+        </>
+      ) : (
+        <section className={s.card}>
+          <h2 className={s.cardTitle}>Timetable</h2>
+          <TimetableTable days={days} now={now} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+/* =====================================================================
+   PROFILE (default export). Attendance, Activity, Documents and
+   Timetable open inside this component, so StaffManagement.jsx
+   needs no changes.
    ===================================================================== */
 
 // `staff` shape is in buildProfile() inside StaffManagement.jsx
-// onAction(type) is still called for: 'message' | 'legal-docs' | 'timetable' | 'documents'
-// 'attendance' and 'activity' are handled here
+// onAction(type) is still called for: 'message' | 'legal-docs'
+// 'attendance' | 'activity' | 'documents' | 'timetable' are handled here
+const SUB_VIEWS = {
+  attendance: AttendanceView,
+  activity: ActivityView,
+  documents: DocumentsView,
+  timetable: TimetableView,
+};
+
 export default function StaffProfile({ staff, onBack, onAction }) {
-  const [subView, setSubView] = useState(null); // null | 'attendance' | 'activity'
+  const [subView, setSubView] = useState(null); // null | key of SUB_VIEWS
 
   const total = staff.presentDays + staff.absentDays;
   const presentPct = Math.round((staff.presentDays / total) * 100);
@@ -514,12 +835,12 @@ export default function StaffProfile({ staff, onBack, onAction }) {
   };
 
   const handleAction = (type) => {
-    if (type === 'attendance' || type === 'activity') open(type);
+    if (SUB_VIEWS[type]) open(type);
     else onAction?.(type);
   };
 
-  if (subView === 'attendance') return <AttendanceView staff={staff} onBack={() => open(null)} />;
-  if (subView === 'activity') return <ActivityView staff={staff} onBack={() => open(null)} />;
+  const Sub = subView ? SUB_VIEWS[subView] : null;
+  if (Sub) return <Sub staff={staff} onBack={() => open(null)} />;
 
   return (
     <div className={s.wrap}>
