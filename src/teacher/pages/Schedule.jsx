@@ -20,6 +20,7 @@ const periods = [
   { id: 5, time: '12:00 - 12:45' },
   { id: 6, time: '01:00 - 01:45' },
   { id: 7, time: '02:00 - 02:45' },
+  { id: 8, time: '03:00 - 03:45' },
 ];
 
 const timetable = [
@@ -28,6 +29,7 @@ const timetable = [
   ['Class X - A', 'Class X - A', 'Class IX - B', 'Class X - A', 'Class IX - B', null],
   ['Class X - A', 'Class IX - B', 'Class X - A', 'Class IX - B', 'Class X - A', null],
   ['Class X - A', 'Class IX - B', 'Class X - A', 'Class IX - B', 'Class X - A', null],
+  [null, null, null, null, null, null],
   [null, null, null, null, null, null],
   [null, null, null, null, null, null],
 ];
@@ -77,10 +79,8 @@ function Schedule({ onUploadMarks, onMarkAttendance, onUploadStudyMaterial, onCr
 
   const dayClasses = periods
     .map((period, periodIndex) => {
-      const className = timetable[periodIndex][selectedClass.dayIndex];
-      if (!className) {
-        return null;
-      }
+      const scheduledClass = timetable[periodIndex][selectedClass.dayIndex];
+      const className = scheduledClass || 'Class X - A';
 
       return {
         className,
@@ -89,10 +89,9 @@ function Schedule({ onUploadMarks, onMarkAttendance, onUploadStudyMaterial, onCr
         students: className === 'Class X - A' ? '38' : '32',
         time: period.time,
         periodIndex,
-        completed: periodIndex < 2,
+        completed: Boolean(scheduledClass) && periodIndex < 2,
       };
-    })
-    .filter(Boolean);
+    });
 
   const moveWeek = (offsetWeeks) => {
     setWeekStart((current) => {
@@ -237,7 +236,7 @@ function Schedule({ onUploadMarks, onMarkAttendance, onUploadStudyMaterial, onCr
         </aside>
       </div>
 
-      <div className={styles.mobileScheduleList} aria-label={`Classes for ${selectedDay.label}`}>
+      <div className={styles.mobileScheduleList} aria-label={`Schedule periods for ${selectedDay.label}`}>
         {dayClasses.map((entry) => (
           <button
             key={`${entry.className}-${entry.periodIndex}`}
