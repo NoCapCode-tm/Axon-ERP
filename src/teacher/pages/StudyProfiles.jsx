@@ -857,7 +857,7 @@ function StudyProfiles() {
   }
 
   return (
-    <main className={styles.page}>
+    <main className={`${styles.page} ${styles.studentProfilesPage}`}>
       <header className={styles.pageHeader}>
         <div className={styles.pageTitleGroup}>
           <button
@@ -867,7 +867,7 @@ function StudyProfiles() {
             aria-controls="teacher-navigation"
             onClick={onOpenSidebar}
           >
-            <Menu size={24} aria-hidden="true" />
+            <Menu size={22} aria-hidden="true" />
           </button>
           <div className={styles.pageTitle}>
             <h1>Student Profiles</h1>
@@ -876,13 +876,13 @@ function StudyProfiles() {
         </div>
         <div className={styles.headerActions} role="group" aria-label="Teacher account actions">
           <button type="button" aria-label="Messages">
-            <Mail size={21} aria-hidden="true" />
+            <Mail size={20} aria-hidden="true" />
           </button>
           <button type="button" aria-label="Notifications" onClick={() => navigate('/teacher/notifications')}>
-            <Bell size={21} aria-hidden="true" />
+            <Bell size={20} aria-hidden="true" />
           </button>
           <button type="button" aria-label="Settings" onClick={() => navigate('/teacher/settings')}>
-            <Settings size={21} aria-hidden="true" />
+            <Settings size={20} aria-hidden="true" />
           </button>
         </div>
         <button

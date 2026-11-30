@@ -700,6 +700,33 @@
 }
 
 @media (max-width: 560px) {
+  .metricGrid {
+    gap: 9px;
+    padding-bottom: 0;
+  }
+
+  .metricCard {
+    flex: 0 0 248px;
+    min-width: 248px;
+    min-height: 106px;
+    padding: 10px 9px 6px;
+    border-radius: 12px;
+  }
+
+  .metricLabel {
+    font-size: 14px;
+  }
+
+  .metricValue {
+    margin: 17px 0 0;
+    font-size: 30px;
+  }
+
+  .metricDetail {
+    margin: 12px 0 0;
+    font-size: 12px;
+  }
+
   .studentMaterialResponsiveTopbar {
     display: flex;
   }
@@ -874,19 +901,6 @@
     gap: 4px;
   }
 
-  .metricCard {
-    min-height: 88px;
-    padding: 10px 12px 8px;
-  }
-
-  .metricLabel {
-    font-size: 12px;
-  }
-
-  .metricValue {
-    font-size: 26px;
-  }
-
   .scheduleRow {
     grid-template-columns: 22px minmax(0, 1fr) auto;
     gap: 7px;
@@ -914,6 +928,88 @@
     min-width: 90px;
     padding: 0 5px;
     font-size: 9px;
+  }
+}
+
+@media (max-width: 560px) {
+  .dashboard {
+    min-height: calc(100vh - 134px);
+    min-height: calc(100dvh - 134px);
+    grid-template-rows: minmax(calc(100vh - 134px), auto) auto;
+    grid-template-rows: minmax(calc(100dvh - 134px), auto) auto;
+    align-content: stretch;
+    align-items: stretch;
+    padding: 0 8px;
+  }
+
+  .primaryColumn {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .secondaryColumn {
+    display: grid;
+    padding-bottom: 76px;
+  }
+
+  .primaryColumn > .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px 9px 9px;
+  }
+
+  .primaryColumn > .panel .panelHeading h2 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .primaryColumn > .panel .panelHeading > span {
+    font-size: 12px;
+    line-height: 24px;
+  }
+
+  .scheduleList {
+    flex: 1;
+    gap: 8px;
+    grid-template-rows: repeat(8, minmax(58px, 1fr));
+    margin-top: 25px;
+  }
+
+  .scheduleRow {
+    grid-template-columns: 24px minmax(0, 1fr) 118px;
+    gap: 8px;
+    height: auto;
+    min-height: 58px;
+    padding: 0 10px 0 6px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .period {
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .classDetails {
+    gap: 3px;
+    color: #4b5563;
+    font-size: 13px;
+  }
+
+  .classDetails span:last-child {
+    color: #6b7280;
+  }
+
+  .actionButton {
+    width: 118px;
+    min-width: 118px;
+    height: 35px;
+    min-height: 35px;
+    padding: 0;
+    font-size: 12px;
   }
 }
 
