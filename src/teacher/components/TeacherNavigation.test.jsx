@@ -145,14 +145,126 @@ test('Messages opens the Teacher communication screen and its tabs', () => {
   expect(screen.getByRole('region', { name: 'SETU messaging' })).toBeInTheDocument();
 });
 
-test('SETU opens with conversations listed and no conversation selected', () => {
-  render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
-  fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
-
+test('SETU opens with the original 14 conversations and Priya selected by default', () => {
+  render(<TeacherChat />);
   expect(screen.getByRole('complementary', { name: 'Conversations' })).toBeInTheDocument();
-  expect(screen.getByText('No Messages Yet')).toBeInTheDocument();
-  expect(screen.queryByRole('textbox', { name: 'Type your message' })).not.toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(13);
+  expect(screen.getAllByRole('button', { name: /Priya Singh/ })).toHaveLength(1);
+  expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Schedule a meeting' })).toBeInTheDocument();
+  const conversation = screen.getByLabelText('Conversation');
+  expect(within(conversation).getByText('Priya Singh')).toBeInTheDocument();
+  expect(conversation.querySelector('header img')).toBeNull();
+  expect(within(conversation).getByText(
+    'Kindly you please recheck the assignment works and report as some students did submit late.'
+  )).toBeInTheDocument();
+  expect(within(conversation).getByText('Okay')).toBeInTheDocument();
+  expect(screen.getByRole('textbox', { name: 'Type your message' })).toBeInTheDocument();
+});
+
+test('mobile SETU opens with the original 14 conversations listed', () => {
+  const originalMatchMedia = window.matchMedia;
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+
+  try {
+    render(<TeacherChat />);
+    const contactButtons = screen.getAllByRole('button', { name: /Mrs. Aishwarya|Priya Singh/ });
+
+    expect(contactButtons).toHaveLength(14);
+    expect(contactButtons[0]).toHaveAttribute('aria-current', 'true');
+    expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(13);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
+    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
+  } finally {
+    if (originalMatchMedia) {
+      window.matchMedia = originalMatchMedia;
+    } else {
+      delete window.matchMedia;
+    }
+  }
+});
+
+test('Mrs. Aishwarya conversation shows the sample message exchange', () => {
+  render(<TeacherChat />);
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[1]);
+
+  const conversation = screen.getByLabelText('Conversation');
+  expect(within(conversation).getByText('Mrs. Aishwarya')).toBeInTheDocument();
+  expect(within(conversation).getByText(
+    'Kindly you please recheck the assignment works and report as some students did submit late.'
+  )).toBeInTheDocument();
+  expect(within(conversation).getByText('Okay')).toBeInTheDocument();
+  expect(conversation.querySelector('header img')).toBeNull();
+});
+
+test('desktop SETU opens with the latest messages and composer visible', () => {
+  const originalMatchMedia = window.matchMedia;
+  const scrollHeightDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight');
+  window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+  Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+    configurable: true,
+    get: () => 400,
+  });
+
+  try {
+    render(<TeacherChat />);
+    const messageList = screen.getByLabelText('Conversation').querySelector('[aria-live="polite"]');
+    expect(messageList.scrollTop).toBe(400);
+    expect(screen.getByText(
+      'Kindly you please recheck the assignment works and report as some students did submit late.'
+    )).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Type your message' })).toBeInTheDocument();
+  } finally {
+    if (originalMatchMedia) {
+      window.matchMedia = originalMatchMedia;
+    } else {
+      delete window.matchMedia;
+    }
+
+    if (scrollHeightDescriptor) {
+      Object.defineProperty(HTMLElement.prototype, 'scrollHeight', scrollHeightDescriptor);
+    } else {
+      delete HTMLElement.prototype.scrollHeight;
+    }
+  }
+});
+
+test('mobile SETU scrolls the already-selected chat into view when opened', () => {
+  const originalMatchMedia = window.matchMedia;
+  const scrollHeightDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight');
+  let scrollHeightReads = 0;
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+  Object.defineProperty(HTMLElement.prototype, 'scrollHeight', {
+    configurable: true,
+    get: () => {
+      scrollHeightReads += 1;
+      return 400;
+    },
+  });
+
+  try {
+    render(<TeacherChat />);
+    const firstContact = screen.getByRole('button', { name: /Priya Singh/ });
+    expect(scrollHeightReads).toBe(1);
+
+    fireEvent.click(firstContact);
+
+    expect(scrollHeightReads).toBe(2);
+    expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
+  } finally {
+    if (originalMatchMedia) {
+      window.matchMedia = originalMatchMedia;
+    } else {
+      delete window.matchMedia;
+    }
+
+    if (scrollHeightDescriptor) {
+      Object.defineProperty(HTMLElement.prototype, 'scrollHeight', scrollHeightDescriptor);
+    } else {
+      delete HTMLElement.prototype.scrollHeight;
+    }
+  }
 });
 
 test('SETU shows the empty chat-list state and lets the teacher start a chat', () => {
@@ -259,11 +371,11 @@ test('chat back control returns to the conversation list', () => {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
-  fireEvent.click(screen.getAllByRole('button', { name: /Priya Singh/ })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   expect(screen.getByText(/Kindly you please recheck the assignment/)).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
-  expect(screen.getByRole('button', { name: /Priya Singh/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Mrs. Aishwarya/ })).toBeInTheDocument();
   expect(screen.queryByText(/Kindly you please recheck the assignment/)).not.toBeInTheDocument();
 });
 
@@ -271,7 +383,7 @@ test('clears only the selected chat after confirmation and keeps its contact', (
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
-  fireEvent.click(screen.getAllByRole('button', { name: /Priya Singh/ })[0]);
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   fireEvent.click(screen.getByRole('button', { name: 'More conversation options' }));
   const clearAction = screen.getByRole('menuitem', { name: 'Clear' });
   expect(clearAction.querySelector('svg')).toBeNull();
@@ -286,7 +398,7 @@ test('clears only the selected chat after confirmation and keeps its contact', (
   fireEvent.click(screen.getByRole('button', { name: 'Clear messages' }));
 
   expect(screen.getByText('No Messages Yet')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /Priya Singh/ })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /Mrs. Aishwarya/ })).toBeInTheDocument();
   expect(screen.getByText('Conversation messages cleared.')).toBeInTheDocument();
 });
 
@@ -304,7 +416,7 @@ test('start a new chat opens the contact picker and selects a conversation', () 
   expect(screen.queryByRole('dialog', { name: 'Start a new chat' })).not.toBeInTheDocument();
   const conversation = screen.getByLabelText('Conversation');
   expect(within(conversation).getByText('Mrs. Aishwarya')).toBeInTheDocument();
-  expect(conversation.querySelector('.avatar svg')).toBeInTheDocument();
+  expect(conversation.querySelector('img')).toBeNull();
 });
 
 test('Schedule sidebar entry opens the Teacher schedule view', async () => {

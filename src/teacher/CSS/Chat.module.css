@@ -1,17 +1,27 @@
 .chatPage {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 7px;
-  min-height: calc(100vh - 113px);
-  padding: 0 10px 10px 8px;
+  display: flex;
+  width: 1243px;
+  max-width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 auto;
   box-sizing: border-box;
-  background: #F8F8F8;
+  background: transparent;
 }
 
 .chatToolbar {
   display: flex;
+  min-height: 30px;
+  align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 8px;
+  margin-right: 10px;
+}
+
+.chatToolbar .limeButton {
+  min-height: 30px;
+  padding: 0 10px;
 }
 
 .limeButton,
@@ -72,76 +82,122 @@
 
 .chatWorkspace {
   display: grid;
-  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.6fr);
+  width: 1243px;
+  max-width: 100%;
+  height: 853px;
+  flex: 0 0 853px;
+  align-self: stretch;
+  grid-template-columns: minmax(0, 412px) minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
-  border-radius: 8px;
+  padding: 10px 10px 0;
+  box-sizing: border-box;
+  border-radius: 10px;
   background: #fff;
 }
 
 .contactPanel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
   min-width: 0;
-  min-height: 380px;
-  padding: 8px;
-  border-right: 1px solid #f0f1f3;
+  min-height: 0;
+  padding: 0;
   background: #fff;
 }
 
 .contactSearch {
   display: flex;
-  height: 38px;
+  width: 388px;
+  max-width: 100%;
+  flex: 0 0 56px;
+  height: 56px;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: 22px;
-  color: #9aa3ae;
-  background: #effbf4;
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border-radius: 28px;
+  color: rgba(60, 60, 67, 0.3);
+  background: rgba(232, 252, 240, 0.58);
+}
+
+.contactSearch > svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin: 0 12px;
 }
 
 .contactSearch input {
   flex: 1;
   width: 0;
+  min-width: 0;
+  height: 24px;
   border: 0;
   outline: 0;
+  padding: 0;
   color: #202733;
   background: transparent;
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
+  letter-spacing: 0.5px;
 }
 
 .contactSearch input::placeholder {
-  color: #9aa3ae;
+  color: rgba(60, 60, 67, 0.3);
 }
 
 .contactSearch button {
   display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   place-items: center;
   padding: 0;
   border: 0;
-  color: #202733;
+  color: #000;
   background: transparent;
   cursor: pointer;
 }
 
+.contactSearch button svg {
+  width: 24px;
+  height: 24px;
+}
+
 .contactList {
   display: flex;
-  overflow-y: auto;
-  min-height: 0;
+  width: 100%;
+  flex: 0 0 auto;
+  overflow: visible;
   flex-direction: column;
-  margin: 6px -8px -8px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.contactListPrimary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .contactItem {
   display: flex;
   width: 100%;
-  min-height: 44px;
+  min-height: 50px;
+  flex: 0 0 50px;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
+  gap: 24px;
+  padding: 4px 16px;
+  box-sizing: border-box;
   border: 0;
-  color: #596373;
+  border-radius: 4px;
+  color: #4B5563;
   background: #fff;
   text-align: left;
   cursor: pointer;
@@ -149,35 +205,29 @@
 
 .contactItem:hover,
 .contactItem.selectedContact {
-  background: #e8fbf1;
+  background: #E8FCF0;
 }
 
 .avatar {
   position: relative;
   display: flex;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   border-radius: 50%;
   color: #3c705d;
   background: #BDD9CB;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-}
-
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .contactCopy {
   display: grid;
   flex: 1;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -189,22 +239,28 @@
 }
 
 .contactName {
-  color: #596373;
-  font-size: 10px;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .contactPreview {
-  color: #89919d;
-  font-size: 9px;
+  color: #6B7280;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .contactTime {
   flex: 0 0 auto;
-  color: #657080;
-  font-size: 9px;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .unreadDot {
+  display: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -212,46 +268,87 @@
 }
 
 .conversationPanel {
-  display: grid;
-  grid-template-rows: 48px minmax(0, 1fr) auto auto;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 843px;
   min-width: 0;
-  min-height: 380px;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 0 0 16px;
+  box-sizing: border-box;
+  overflow: hidden;
   background: #fff;
 }
 
 .conversationHeader {
   display: flex;
+  width: 100%;
+  height: 70px;
+  min-height: 70px;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px;
+  box-sizing: border-box;
   background: #BDD9CB;
+}
+
+.conversationHeader .avatar {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
 }
 
 .conversationPerson {
   display: grid;
   flex: 1;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .conversationPerson strong {
   overflow: hidden;
-  color: #202733;
-  font-size: 11px;
-  font-weight: 600;
+  color: #111827;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .conversationPerson small {
-  color: #657080;
-  font-size: 9px;
+  color: #6B7280;
+  font-size: 12px;
+  line-height: 15px;
 }
 
 .conversationActions {
   position: relative;
-  display: none;
-  gap: 3px;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.conversationActions button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #111827;
+  background: transparent;
+  cursor: pointer;
+}
+
+.conversationActions button svg {
+  width: 24px;
+  height: 24px;
 }
 
 .backButton {
@@ -307,7 +404,6 @@
   background: #fff2f0;
 }
 
-.conversationActions button,
 .emojiButton {
   display: grid;
   width: 27px;
@@ -326,61 +422,80 @@
   background: rgb(255 255 255 / 45%);
 }
 
+.emojiButton {
+  position: absolute;
+  top: 50%;
+  right: 64px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+}
+
 .chatMessages {
   display: flex;
   overflow-y: auto;
+  width: 100%;
   min-height: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 16px;
-  background-color: #F8F8F8;
-  background-image: radial-gradient(circle, rgba(107, 114, 128, 0.14) 1px, transparent 1px);
-  background-position: center top;
-  background-repeat: repeat;
-  background-size: 18px 18px;
+  gap: 16px;
+  padding: 0 32px;
+  box-sizing: border-box;
+  background-color: transparent;
+  background-image: none;
 }
 
 .dayDivider {
   align-self: center;
-  margin: auto 0 2px;
-  padding: 3px 8px;
-  border-radius: 12px;
-  color: #657080;
-  background: rgb(255 255 255 / 85%);
-  font-size: 9px;
+  margin: auto 0 12px;
+  padding: 0;
+  color: #6B7280;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
 }
 
 .chatBubble {
   display: grid;
-  max-width: min(78%, 420px);
-  gap: 4px;
+  width: min(480px, 100%);
+  min-width: 120px;
+  max-width: 480px;
+  flex: 0 0 auto;
+  gap: 2px;
   align-self: flex-start;
-  padding: 8px 10px 5px;
-  border-radius: 11px 11px 11px 3px;
-  color: #596373;
-  background: #effbf4;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border-radius: 14px 14px 14px 4px;
+  color: #4B5563;
+  background: #E5F588;
 }
 
 .chatBubble p {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .chatBubble time {
   justify-self: end;
-  color: #89919d;
-  font-size: 8px;
+  color: #4B5563;
+  font-size: 10px;
+  line-height: 12px;
 }
 
 .ownMessage {
+  width: 132px;
+  min-height: 49px;
   align-self: flex-end;
-  border-radius: 11px 11px 3px 11px;
-  color: #202733;
-  background: #E5F588;
+  border-radius: 14px 14px 4px 14px;
+  color: #4B5563;
+  background: #BDD9CB;
 }
 
 .noMessages,
@@ -393,7 +508,7 @@
   padding: 20px;
   box-sizing: border-box;
   color: #737e8d;
-  background: #e8fbf1;
+  background: transparent;
   text-align: center;
 }
 
@@ -419,40 +534,53 @@
 }
 
 .composer {
+  position: relative;
   display: flex;
+  width: calc(100% - 64px);
+  height: 43px;
+  min-height: 43px;
+  flex: 0 0 43px;
   align-items: center;
-  gap: 5px;
-  margin: 0 10px 8px;
-  padding: 3px 4px;
-  border: 1px solid #cdd2d8;
-  border-radius: 20px;
-  background: #fff;
+  gap: 0;
+  margin: 0 32px;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .composer > input {
-  flex: 1;
   min-width: 0;
-  height: 27px;
-  padding: 0 5px;
-  border: 0;
+  height: 43px;
+  flex: 1 1 auto;
+  margin: 0 8px 0 0;
+  padding: 12px 48px 12px 16px;
+  box-sizing: border-box;
+  border: 0.5px solid #6B7280;
+  border-radius: 14px;
   outline: 0;
   color: #202733;
+  background: #F2F2F2;
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .composer > input::placeholder {
-  color: #89919d;
+  color: #6B7280;
 }
 
 .attachButton {
   display: grid;
-  width: 25px;
-  height: 25px;
-  flex: 0 0 auto;
+  width: 33px;
+  height: 43px;
+  flex: 0 0 33px;
   place-items: center;
-  color: #657080;
+  margin-right: 16px;
+  color: #6B7280;
   cursor: pointer;
+}
+
+.attachButton svg {
+  width: 17px;
+  height: 17px;
 }
 
 .attachButton input {
@@ -461,19 +589,24 @@
 
 .sendButton {
   display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
+  width: 56px;
+  height: 43px;
+  flex: 0 0 56px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  color: #202733;
+  border-radius: 14px;
+  color: #111827;
   background: #BDD9CB;
   cursor: pointer;
 }
 
+.sendButton svg {
+  width: 24px;
+  height: 24px;
+}
+
 .sendButton:disabled {
-  opacity: 0.55;
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -579,13 +712,20 @@
 
 @media (max-width: 760px) {
   .chatPage {
+    width: 100%;
     min-height: calc(100vh - 126px);
     padding-right: 8px;
     padding-left: 8px;
   }
 
   .chatWorkspace {
+    width: 100%;
+    height: auto;
+    min-height: 450px;
+    flex: 1 1 auto;
     grid-template-columns: minmax(135px, 0.8fr) minmax(0, 1.3fr);
+    padding: 0;
+    border-radius: 8px;
   }
 
   .contactPanel,
@@ -716,6 +856,7 @@
     display: flex;
     flex: 1;
     width: 100%;
+    height: auto;
     min-height: 0;
     flex-direction: column;
     overflow: hidden;
@@ -726,6 +867,7 @@
     display: grid;
     flex: 1;
     width: 100%;
+    height: auto;
     min-height: 0;
     grid-template-rows: 82px minmax(0, 1fr) 58px;
     overflow: hidden;
@@ -733,16 +875,13 @@
 
   .contactPanel {
     min-height: 165px;
-    max-height: 220px;
+    max-height: none;
     border-right: 0;
     border-bottom: 1px solid #f0f1f3;
   }
 
-  .contactList {
-    overflow-y: auto;
-  }
-
   .conversationPanel {
+    gap: 0;
     min-height: 0;
   }
 
@@ -815,8 +954,6 @@
     gap: 14px;
     min-height: 0;
     padding: 14px 0 12px;
-    background-position: center top;
-    background-size: 386px auto;
   }
 
   .dayDivider {
@@ -878,12 +1015,76 @@
     height: 21px;
   }
 
-  .chatToolbar {
-    gap: 5px;
+}
+
+@media (min-width: 761px) {
+  .chatPage {
+    height: min(891px, calc(100vh - 112px));
   }
 
-  .chatToolbar .limeButton {
-    padding: 0 6px;
-    font-size: 9px;
+  .chatWorkspace {
+    height: auto;
+    flex: 1 1 auto;
+  }
+
+  .contactPanel,
+  .conversationPanel {
+    height: 100%;
+  }
+
+  .conversationPanel {
+    gap: 8px;
+  }
+
+  .contactSearch {
+    min-width: 388px;
+    max-width: 388px;
+  }
+
+  .contactPanel {
+    overflow-y: hidden;
+  }
+
+  .contactList {
+    height: min(752px, calc(100% - 80px));
+    flex-basis: auto;
+    overflow-y: auto;
+    gap: 4px;
+  }
+
+  .contactItem {
+    min-height: 0;
+    flex: none;
+    padding: 4px 16px;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 880px) {
+  .contactItem {
+    gap: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .contactCopy {
+    gap: 0;
+  }
+
+  .contactName {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .contactPreview {
+    font-size: 10px;
+    line-height: 12px;
   }
 }
