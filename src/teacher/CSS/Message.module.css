@@ -635,3 +635,33 @@
     padding: 14px;
   }
 }
+
+@media (min-width: 521px) and (max-width: 1024px) {
+  :global(body.teacher-chat-open) .messagePage {
+    display: flex;
+    height: calc(100dvh - 68px);
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  :global(body.teacher-chat-open) .tabBar {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  :global(body.teacher-chat-open) .messagePage {
+    display: flex;
+    height: calc(100dvh - 68px);
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  :global(body.teacher-chat-open) .tabBar {
+    display: none;
+  }
+}

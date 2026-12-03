@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Paperclip,
-  Send,
   Smile,
   X,
 } from 'lucide-react';
@@ -10,8 +9,8 @@ import styles from '../CSS/Chat.module.css';
 
 const contacts = Array.from({ length: 14 }, (_, index) => ({
   id: `contact-${index + 1}`,
-  name: index === 0 ? 'Priya Singh' : 'Mrs. Aishwarya',
-  role: index === 0 ? 'Admin' : 'Parent',
+  name: 'Mrs. Aishwarya',
+  role: 'Parent',
   preview: 'I will check and let you know',
   time: 'Now',
   unread: index !== 0,
@@ -83,48 +82,13 @@ function MeetingDialog({ onClose, onSchedule }) {
   );
 }
 
-function ContactPicker({ onClose, onSelect }) {
-  return (
-    <div
-      className={styles.dialogBackdrop}
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section className={styles.pickerDialog} role="dialog" aria-modal="true" aria-labelledby="contact-picker-title">
-        <div className={styles.dialogHeading}>
-          <h2 id="contact-picker-title">Start a new chat</h2>
-          <button type="button" aria-label="Close contact picker" onClick={onClose}><X size={19} /></button>
-        </div>
-        <div className={styles.pickerContacts}>
-          {contacts.map((contact) => (
-            <button
-              type="button"
-              className={styles.contactItem}
-              key={contact.id}
-              onClick={() => onSelect(contact)}
-            >
-              <ContactAvatar name={contact.name} />
-              <span className={styles.contactCopy}>
-                <span className={styles.contactName}>{contact.name}</span>
-                <span className={styles.contactPreview}>{contact.role}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 function TeacherChat({ initialContacts = contacts }) {
   const [contactsState, setContactsState] = useState(initialContacts);
   const [selectedContactId, setSelectedContactId] = useState(initialContacts[0]?.id ?? null);
   const [contactListView, setContactListView] = useState(() => (
     typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia('(max-width: 520px)').matches
+    && window.matchMedia('(max-width: 1024px)').matches
   ));
   const [search, setSearch] = useState('');
   const [messages, setMessages] = useState(() =>
@@ -135,8 +99,7 @@ function TeacherChat({ initialContacts = contacts }) {
   const [meetingStatus, setMeetingStatus] = useState('');
   const [actionStatus, setActionStatus] = useState('');
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
-  const [contactPickerOpen, setContactPickerOpen] = useState(false);
+  const [clearConfirmScope, setClearConfirmScope] = useState(null);
   const chatMessagesRef = useRef(null);
   const conversationActionsRef = useRef(null);
 
@@ -181,7 +144,6 @@ function TeacherChat({ initialContacts = contacts }) {
     });
     setActionStatus('');
     setOptionsOpen(false);
-    setContactPickerOpen(false);
   };
 
   const clearSelectedConversation = () => {
@@ -193,7 +155,18 @@ function TeacherChat({ initialContacts = contacts }) {
         : contact
     ));
     setActionStatus('Conversation messages cleared.');
-    setClearConfirmOpen(false);
+    setClearConfirmScope(null);
+    setOptionsOpen(false);
+  };
+
+  const clearAllConversations = () => {
+    setMessages({});
+    setContactsState([]);
+    setSelectedContactId(null);
+    setMessageText('');
+    setSearch('');
+    setActionStatus('');
+    setClearConfirmScope(null);
     setOptionsOpen(false);
   };
 
@@ -312,7 +285,7 @@ function TeacherChat({ initialContacts = contacts }) {
             ) : (
               <div className={styles.noChats}>
                 <h2>No Chats</h2>
-                <button type="button" className={styles.limeButton} onClick={() => setContactPickerOpen(true)}>
+                <button type="button" className={styles.limeButton}>
                   Start a new chat
                 </button>
               </div>
@@ -365,10 +338,20 @@ function TeacherChat({ initialContacts = contacts }) {
                         role="menuitem"
                         onClick={() => {
                           setOptionsOpen(false);
-                          setClearConfirmOpen(true);
+                          setClearConfirmScope('selected');
                         }}
                       >
                         Clear
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setOptionsOpen(false);
+                          setClearConfirmScope('all');
+                        }}
+                      >
+                        Clear all
                       </button>
                     </div>
                   )}
@@ -423,7 +406,9 @@ function TeacherChat({ initialContacts = contacts }) {
                   <Smile size={16} />
                 </button>
                 <button className={styles.sendButton} type="submit" aria-label="Send message" disabled={!messageText.trim()}>
-                  <Send size={17} aria-hidden="true" />
+                  <svg width="18" height="21" viewBox="0 0 18 21" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M17.5158 2.01275C17.9478 0.81775 16.7898 -0.34025 15.5948 0.0927503L0.989804 5.37475C-0.209196 5.80875 -0.354196 7.44475 0.748804 8.08375L5.4108 10.7828L9.5738 6.61975C9.76241 6.43759 10.015 6.3368 10.2772 6.33908C10.5394 6.34135 10.7902 6.44652 10.9756 6.63193C11.161 6.81734 11.2662 7.06815 11.2685 7.33035C11.2708 7.59255 11.17 7.84515 10.9878 8.03375L6.8248 12.1968L9.5248 16.8587C10.1628 17.9618 11.7988 17.8158 12.2328 16.6178L17.5158 2.01275Z" fill="#111827" />
+                  </svg>
                 </button>
               </form>
             </>
@@ -439,36 +424,38 @@ function TeacherChat({ initialContacts = contacts }) {
       {meetingOpen && (
         <MeetingDialog onClose={() => setMeetingOpen(false)} onSchedule={scheduleMeeting} />
       )}
-      {contactPickerOpen && (
-        <ContactPicker
-          onClose={() => setContactPickerOpen(false)}
-          onSelect={selectContact}
-        />
-      )}
-      {clearConfirmOpen && (
+      {clearConfirmScope && (
         <div
           className={styles.dialogBackdrop}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setClearConfirmOpen(false);
+            if (event.target === event.currentTarget) setClearConfirmScope(null);
           }}
         >
           <section className={styles.meetingDialog} role="alertdialog" aria-modal="true" aria-labelledby="clear-chat-title">
             <div className={styles.dialogHeading}>
-              <h2 id="clear-chat-title">Clear conversation?</h2>
-              <button type="button" aria-label="Close confirmation" onClick={() => setClearConfirmOpen(false)}>
+              <h2 id="clear-chat-title">
+                {clearConfirmScope === 'all' ? 'Clear all conversations?' : 'Clear conversation?'}
+              </h2>
+              <button type="button" aria-label="Close confirmation" onClick={() => setClearConfirmScope(null)}>
                 <X size={19} />
               </button>
             </div>
             <p className={styles.confirmText}>
-              This clears the messages in this conversation from the current view. The contact will stay in your list.
+              {clearConfirmScope === 'all'
+                ? 'This clears all conversations and returns to the empty chats screen.'
+                : 'This clears the messages in this conversation from the current view. The contact will stay in your list.'}
             </p>
             <div className={styles.meetingActions}>
-              <button type="button" className={styles.secondaryButton} onClick={() => setClearConfirmOpen(false)}>
+              <button type="button" className={styles.secondaryButton} onClick={() => setClearConfirmScope(null)}>
                 Cancel
               </button>
-              <button type="button" className={styles.dangerButton} onClick={clearSelectedConversation}>
-                Clear messages
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={clearConfirmScope === 'all' ? clearAllConversations : clearSelectedConversation}
+              >
+                {clearConfirmScope === 'all' ? 'Clear all messages' : 'Clear messages'}
               </button>
             </div>
           </section>
