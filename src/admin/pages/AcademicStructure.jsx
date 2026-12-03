@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CirclePlus, Pencil, Trash2, ThumbsUp } from 'lucide-react';
+import { ChevronDown, CircleAlert, CirclePlus, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import Topbar from '../components/Topbar';
 import styles from '../CSS/AcademicStructure.module.css';
 
-/* ---------- dummy data ---------- */
+/* ---------- dummy data (replace with API data) ---------- */
 
 const tabs = ['Academic Year', 'Class', 'Section', 'Subject', 'Teacher'];
 
@@ -14,7 +14,18 @@ const initialYears = [
   { id: 3, name: '2023-2024', start: '2023-04-01', end: '2024-03-31', active: false },
 ];
 
-const emptyForm = { name: '', start: '', end: '' };
+const initialClasses = Array.from({ length: 10 }, (_, i) => ({
+  id: i + 1,
+  name: `Class ${10 - i}`,
+  sections: 4,
+  students: 152,
+  year: '2025-2026',
+}));
+
+const emptyYearForm = { name: '', start: '', end: '' };
+
+// "Class 10" -> "10" (mobile cards show "Class - 10")
+const shortClass = (name) => name.replace(/^class\s*/i, '');
 
 /* ---------- small building blocks ---------- */
 
@@ -26,11 +37,7 @@ function EmptyState({ title, text, actionLabel, onAction }) {
       <p className={styles.emptyText}>{text}</p>
 
       {actionLabel && (
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnIcon}`}
-          onClick={onAction}
-        >
+        <button type="button" className={`${styles.btn} ${styles.btnIcon}`} onClick={onAction}>
           {actionLabel}
           <CirclePlus size={20} aria-hidden="true" />
         </button>
@@ -41,13 +48,7 @@ function EmptyState({ title, text, actionLabel, onAction }) {
 
 function IconButton({ label, onClick, children }) {
   return (
-    <button
-      type="button"
-      className={styles.iconBtn}
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-    >
+    <button type="button" className={styles.iconBtn} aria-label={label} title={label} onClick={onClick}>
       {children}
     </button>
   );
@@ -61,88 +62,44 @@ function Status({ active }) {
   );
 }
 
-/* ---------- calculate modal insets ---------- */
+function Field({ label, children }) {
+  return (
+    <label className={styles.field}>
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+/* ---------- overlay insets (measured, never guessed) ---------- */
 
 function getOverlayInsets(topbarEl) {
   const laptop = window.matchMedia('(min-width: 1025px)').matches;
   const mobile = window.matchMedia('(max-width: 640px)').matches;
 
-  const sidebar = document.querySelector(
-    'aside[aria-label="Main navigation"]'
-  );
-
-  const bottomNav = document.querySelector(
-    'nav[aria-label="Quick navigation"]'
-  );
+  const sidebar = document.querySelector('aside[aria-label="Main navigation"]');
+  const bottomNav = document.querySelector('nav[aria-label="Quick navigation"]');
 
   return {
-    top: laptop
-      ? 0
-      : Math.max(
-          0,
-          Math.round(topbarEl?.getBoundingClientRect().bottom ?? 0)
-        ),
-
-    left: laptop
-      ? Math.max(
-          0,
-          Math.round(sidebar?.getBoundingClientRect().right ?? 0)
-        )
-      : 0,
-
+    top: laptop ? 0 : Math.max(0, Math.round(topbarEl?.getBoundingClientRect().bottom ?? 0)),
+    left: laptop ? Math.max(0, Math.round(sidebar?.getBoundingClientRect().right ?? 0)) : 0,
     bottom:
       mobile && bottomNav
-        ? Math.max(
-            0,
-            Math.round(
-              window.innerHeight - bottomNav.getBoundingClientRect().top
-            )
-          )
+        ? Math.max(0, Math.round(window.innerHeight - bottomNav.getBoundingClientRect().top))
         : 0,
   };
 }
 
-/* ---------- year modal ---------- */
+/* ---------- modal shell (shared by every form) ---------- */
 
-function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
-  const [form, setForm] = useState(initial);
-  const [error, setError] = useState('');
-
+function Modal({ title, submitLabel, insets, error, onCancel, onSubmit, children }) {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onCancel();
     };
-
     document.addEventListener('keydown', onKey);
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [onCancel]);
-
-  const set = (key) => (e) => {
-    setForm((f) => ({
-      ...f,
-      [key]: e.target.value,
-    }));
-  };
-
-  const submit = (e) => {
-    e.preventDefault();
-
-    if (!form.name.trim() || !form.start || !form.end) {
-      return setError('Fill in all fields.');
-    }
-
-    if (form.end <= form.start) {
-      return setError('End date must be after the start date.');
-    }
-
-    onSave({
-      ...form,
-      name: form.name.trim(),
-    });
-  };
 
   return (
     <div
@@ -156,73 +113,172 @@ function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <form
-        className={styles.modal}
-        onSubmit={submit}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="yearModalTitle"
-        noValidate
-      >
-        <h2 id="yearModalTitle" className={styles.modalTitle}>
-          {isEdit ? 'Edit academic year' : 'Add new academic year'}
-        </h2>
+      <form className={styles.modal} onSubmit={onSubmit} role="dialog" aria-modal="true" aria-label={title} noValidate>
+        <h2 className={styles.modalTitle}>{title}</h2>
 
-        <label className={styles.field}>
-          <span>Year Name*</span>
-          <input
-            type="text"
-            value={form.name}
-            onChange={set('name')}
-            placeholder="Enter Name"
-            autoFocus
-          />
-        </label>
+        {children}
 
-        <label className={styles.field}>
-          <span>Start Date*</span>
-          <input
-            type="date"
-            value={form.start}
-            onChange={set('start')}
-          />
-        </label>
-
-        <label className={styles.field}>
-          <span>End Date*</span>
-          <input
-            type="date"
-            value={form.end}
-            min={form.start || undefined}
-            onChange={set('end')}
-          />
-        </label>
-
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {error && <p className={styles.error} role="alert">{error}</p>}
 
         <div className={styles.modalActions}>
-          <button
-            type="button"
-            className={styles.btn}
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-
-          <button type="submit" className={styles.btn}>
-            {isEdit ? 'Save Year' : 'Add Year'}
-          </button>
+          <button type="button" className={styles.btn} onClick={onCancel}>Cancel</button>
+          <button type="submit" className={styles.btn}>{submitLabel}</button>
         </div>
       </form>
     </div>
   );
 }
 
-/* ---------- academic year tab ---------- */
+function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.start || !form.end) return setError('Fill in all fields.');
+    if (form.end <= form.start) return setError('End date must be after the start date.');
+    return onSave({ ...form, name: form.name.trim() });
+  };
+
+  return (
+    <Modal
+      title={isEdit ? 'Edit academic year' : 'Add new academic year'}
+      submitLabel={isEdit ? 'Save Year' : 'Add Year'}
+      insets={insets}
+      error={error}
+      onCancel={onCancel}
+      onSubmit={submit}
+    >
+      <Field label="Year Name*">
+        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter Name" autoFocus />
+      </Field>
+      <Field label="Start Date*">
+        <input type="date" value={form.start} onChange={set('start')} />
+      </Field>
+      <Field label="End Date*">
+        <input type="date" value={form.end} min={form.start || undefined} onChange={set('end')} />
+      </Field>
+    </Modal>
+  );
+}
+
+function ClassModal({ initial, isEdit, editingId, yearNames, classes, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    const raw = form.name.trim();
+    if (!raw || form.sections === '' || form.students === '' || !form.year) {
+      return setError('Fill in all fields.');
+    }
+
+    const sections = Number(form.sections);
+    const students = Number(form.students);
+    if (!Number.isInteger(sections) || sections < 1) {
+      return setError('Section count must be a whole number, 1 or more.');
+    }
+    if (!Number.isInteger(students) || students < 0) {
+      return setError('Student count must be a whole number.');
+    }
+
+    // "10" -> "Class 10"
+    const name = /^\d+$/.test(raw) ? `Class ${raw}` : raw;
+    const duplicate = classes.some(
+      (c) => c.id !== editingId && c.year === form.year && c.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (duplicate) return setError(`${name} already exists in ${form.year}.`);
+
+    return onSave({ name, sections, students, year: form.year });
+  };
+
+  return (
+    <Modal
+      title={isEdit ? 'Edit class' : 'Add new class'}
+      submitLabel={isEdit ? 'Save Class' : 'Add Class'}
+      insets={insets}
+      error={error}
+      onCancel={onCancel}
+      onSubmit={submit}
+    >
+      <Field label="Class Name*">
+        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter Class" autoFocus />
+      </Field>
+      <Field label="Section Count*">
+        <input type="number" inputMode="numeric" min="1" value={form.sections} onChange={set('sections')} placeholder="Enter number of section" />
+      </Field>
+      <Field label="Student Count*">
+        <input type="number" inputMode="numeric" min="0" value={form.students} onChange={set('students')} placeholder="Enter student count" />
+      </Field>
+      <Field label="Academic Year*">
+        <div className={styles.selectWrap}>
+          <select value={form.year} onChange={set('year')}>
+            {yearNames.length === 0 && <option value="">No academic year yet</option>}
+            {yearNames.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <ChevronDown size={20} aria-hidden="true" />
+        </div>
+      </Field>
+    </Modal>
+  );
+}
+
+/* ---------- reusable list: table on laptop, cards on tablet + mobile ---------- */
+
+function ListSection({ title, addLabel, onAdd, columns, rows, onEdit, onDelete }) {
+  const actions = (r) => (
+    <div className={styles.rowActions}>
+      <IconButton label={`Edit ${r.label}`} onClick={() => onEdit(r.item)}><Pencil size={20} /></IconButton>
+      <IconButton label={`Delete ${r.label}`} onClick={() => onDelete(r.item)}><Trash2 size={20} /></IconButton>
+    </div>
+  );
+
+  return (
+    <section className={styles.card}>
+      <header className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <button type="button" className={`${styles.btn} ${styles.btnIcon}`} onClick={onAdd}>
+          {addLabel}
+          <CirclePlus size={20} aria-hidden="true" />
+        </button>
+      </header>
+
+      {/* laptop: table */}
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
+            <tr>{columns.map((c) => <th key={c}>{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                {r.cells.map((cell, i) => <td key={i}>{cell}</td>)}
+                <td>{actions(r)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* tablet + mobile: cards */}
+      <ul className={styles.cardList}>
+        {rows.map((r) => (
+          <li key={r.id} className={styles.yearCard}>
+            <div className={styles.cardText}>
+              <p className={styles.yearName}>{r.cardTitle}</p>
+              <p className={styles.cardMeta}>{r.cardMeta}</p>
+            </div>
+            {actions(r)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ---------- tabs ---------- */
 
 function AcademicYearTab({ years, onAdd, onEdit, onDelete }) {
   if (years.length === 0) {
@@ -238,199 +294,147 @@ function AcademicYearTab({ years, onAdd, onEdit, onDelete }) {
     );
   }
 
+  const rows = years.map((y) => ({
+    id: y.id,
+    item: y,
+    label: y.name,
+    cells: [y.name, <Status key="s" active={y.active} />],
+    cardTitle: y.name,
+    cardMeta: <Status active={y.active} />,
+  }));
+
   return (
-    <section className={styles.card}>
-      <header className={styles.sectionHeader}>
-        <h2 className={styles.sectionTitle}>Academic Year</h2>
-
-        <button
-          type="button"
-          className={`${styles.btn} ${styles.btnIcon}`}
-          onClick={onAdd}
-        >
-          Add Year
-          <CirclePlus size={20} aria-hidden="true" />
-        </button>
-      </header>
-
-      {/* Laptop + tablet: table */}
-
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>Academic Year</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {years.map((y) => (
-              <tr key={y.id}>
-                <td>{y.name}</td>
-
-                <td>
-                  <Status active={y.active} />
-                </td>
-
-                <td>
-                  <div className={styles.rowActions}>
-                    <IconButton
-                      label={`Edit ${y.name}`}
-                      onClick={() => onEdit(y)}
-                    >
-                      <Pencil size={20} />
-                    </IconButton>
-
-                    <IconButton
-                      label={`Delete ${y.name}`}
-                      onClick={() => onDelete(y.id)}
-                    >
-                      <Trash2 size={20} />
-                    </IconButton>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile: cards */}
-
-      <ul className={styles.cardList}>
-        {years.map((y) => (
-          <li key={y.id} className={styles.yearCard}>
-            <div>
-              <p className={styles.yearName}>{y.name}</p>
-              <Status active={y.active} />
-            </div>
-
-            <div className={styles.rowActions}>
-              <IconButton
-                label={`Edit ${y.name}`}
-                onClick={() => onEdit(y)}
-              >
-                <Pencil size={20} />
-              </IconButton>
-
-              <IconButton
-                label={`Delete ${y.name}`}
-                onClick={() => onDelete(y.id)}
-              >
-                <Trash2 size={20} />
-              </IconButton>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <ListSection
+      title="Academic Year"
+      addLabel="Add Year"
+      onAdd={onAdd}
+      columns={['Academic Year', 'Status', 'Action']}
+      rows={rows}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
   );
 }
 
-/* ---------- main page ---------- */
+function ClassTab({ classes, onAdd, onEdit, onDelete }) {
+  if (classes.length === 0) {
+    return (
+      <div className={styles.card}>
+        <EmptyState
+          title="No Class Created Yet"
+          text="Add classes to organize sections, subjects and students for each academic year."
+          actionLabel="Create Class"
+          onAction={onAdd}
+        />
+      </div>
+    );
+  }
+
+  const rows = classes.map((c) => ({
+    id: c.id,
+    item: c,
+    label: c.name,
+    cells: [c.name, c.sections, c.year, c.students],
+    cardTitle: c.year,
+    cardMeta: `Class - ${shortClass(c.name)} • Section Count - ${c.sections} • Student - ${c.students}`,
+  }));
+
+  return (
+    <ListSection
+      title="Class"
+      addLabel="Add Class"
+      onAdd={onAdd}
+      columns={['Class Name', 'Section Count', 'Academic Year', 'Number of Students', 'Action']}
+      rows={rows}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
+  );
+}
+
+/* ---------- page ---------- */
 
 export default function AcademicStructure() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState(tabs[0]);
   const [years, setYears] = useState(initialYears);
-  const [modal, setModal] = useState(null);
-  const [toast, setToast] = useState('');
+  const [classes, setClasses] = useState(initialClasses);
+  const [modal, setModal] = useState(null); // null | { type: 'year' | 'class', item: object | null }
+  const [insets, setInsets] = useState({ top: 0, left: 0, bottom: 0 });
+  const [toast, setToast] = useState(null); // null | { text, error }
 
-  // Added insets state
-  const [insets, setInsets] = useState({
-    top: 0,
-    left: 0,
-    bottom: 0,
-  });
+  const showToast = (text, error = false) => setToast({ text, error });
 
   useEffect(() => {
     if (!toast) return undefined;
-
-    const t = setTimeout(() => setToast(''), 3000);
-
+    const t = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(t);
   }, [toast]);
 
-  const closeModal = () => {
-    setModal(null);
+  const openModal = (type, item = null) => {
+    setInsets(getOverlayInsets(document.querySelector('main header')));
+    setModal({ type, item });
   };
+  const closeModal = () => setModal(null);
 
-  // Open modal and calculate layout insets
-  const openModal = (year = null) => {
-    const topbar = document.querySelector('main header');
-
-    const calculatedInsets = getOverlayInsets(topbar);
-
-    setInsets(calculatedInsets);
-
-    setModal(year ? { year } : {});
-  };
+  /* years */
 
   const saveYear = (values) => {
-    if (modal?.year) {
-      setYears((list) =>
-        list.map((y) =>
-          y.id === modal.year.id
-            ? { ...y, ...values }
-            : y
-        )
-      );
-
-      setToast(
-        `Academic Year ${values.name} has been updated successfully`
-      );
+    const editing = modal.item;
+    if (editing) {
+      setYears((list) => list.map((y) => (y.id === editing.id ? { ...y, ...values } : y)));
+      // keep classes linked if the year was renamed
+      setClasses((list) => list.map((c) => (c.year === editing.name ? { ...c, year: values.name } : c)));
+      showToast(`Academic Year ${values.name} has been updated successfully`);
     } else {
-      setYears((list) => [
-        ...list,
-        {
-          id: Date.now(),
-          active: false,
-          ...values,
-        },
-      ]);
-
-      setToast(
-        `New Academic Year ${values.name} has been added successfully`
-      );
+      setYears((list) => [...list, { id: Date.now(), active: false, ...values }]);
+      showToast(`New Academic Year ${values.name} has been added successfully`);
     }
-
     closeModal();
   };
 
-  const deleteYear = (id) => {
-    setYears((list) => list.filter((y) => y.id !== id));
+  const deleteYear = (year) => {
+    if (classes.some((c) => c.year === year.name)) {
+      showToast(`Remove the classes in ${year.name} before deleting it`, true);
+      return;
+    }
+    setYears((list) => list.filter((y) => y.id !== year.id));
   };
+
+  /* classes */
+
+  const saveClass = (values) => {
+    const editing = modal.item;
+    if (editing) {
+      setClasses((list) => list.map((c) => (c.id === editing.id ? { ...c, ...values } : c)));
+      showToast('Class has been updated successfully');
+    } else {
+      setClasses((list) => [...list, { id: Date.now(), ...values }]);
+      showToast('New class has been added successfully');
+    }
+    closeModal();
+  };
+
+  const deleteClass = (cls) => setClasses((list) => list.filter((c) => c.id !== cls.id));
+
+  const yearNames = years.map((y) => y.name).sort().reverse(); // newest first
+  const latestYear = yearNames[0] ?? '';
 
   return (
     <div className={styles.shell}>
-      <Sidebar
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-      />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main className={styles.page}>
-        <Topbar
-          title="Academic structure"
-          subtitle="Academic Year 2025 - 26"
-          onMenuClick={() => setMenuOpen(true)}
-        />
+        <Topbar title="Academic structure" subtitle="Academic Year 2025 - 26" onMenuClick={() => setMenuOpen(true)} />
 
-        <div
-          className={styles.tabs}
-          role="tablist"
-          aria-label="Academic structure sections"
-        >
+        <div className={styles.tabs} role="tablist" aria-label="Academic structure sections">
           {tabs.map((t) => (
             <button
               key={t}
               type="button"
               role="tab"
               aria-selected={tab === t}
-              className={`${styles.tab} ${
-                tab === t ? styles.tabActive : ''
-              }`}
+              className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`}
               onClick={() => setTab(t)}
             >
               {t}
@@ -438,49 +442,67 @@ export default function AcademicStructure() {
           ))}
         </div>
 
-        {tab === 'Academic Year' ? (
+        {tab === 'Academic Year' && (
           <AcademicYearTab
             years={years}
-            onAdd={() => openModal()}
-            onEdit={(year) => openModal(year)}
+            onAdd={() => openModal('year')}
+            onEdit={(y) => openModal('year', y)}
             onDelete={deleteYear}
           />
-        ) : (
+        )}
+
+        {tab === 'Class' && (
+          <ClassTab
+            classes={classes}
+            onAdd={() => openModal('class')}
+            onEdit={(c) => openModal('class', c)}
+            onDelete={deleteClass}
+          />
+        )}
+
+        {tab !== 'Academic Year' && tab !== 'Class' && (
           <div className={styles.card}>
-            <EmptyState
-              title={`${tab} coming soon`}
-              text={`The ${tab.toLowerCase()} screen will be added here.`}
-            />
+            <EmptyState title={`${tab} coming soon`} text={`The ${tab.toLowerCase()} screen will be added here.`} />
           </div>
         )}
       </main>
 
-      {/* Modal */}
-
-      {modal && (
+      {modal?.type === 'year' && (
         <YearModal
-          initial={
-            modal.year
-              ? {
-                  name: modal.year.name,
-                  start: modal.year.start,
-                  end: modal.year.end,
-                }
-              : emptyForm
-          }
-          isEdit={Boolean(modal.year)}
+          initial={modal.item ? { name: modal.item.name, start: modal.item.start, end: modal.item.end } : emptyYearForm}
+          isEdit={Boolean(modal.item)}
           insets={insets}
           onCancel={closeModal}
           onSave={saveYear}
         />
       )}
 
-      {/* Toast */}
+      {modal?.type === 'class' && (
+        <ClassModal
+          initial={
+            modal.item
+              ? {
+                  name: modal.item.name,
+                  sections: String(modal.item.sections),
+                  students: String(modal.item.students),
+                  year: modal.item.year,
+                }
+              : { name: '', sections: '', students: '', year: latestYear }
+          }
+          isEdit={Boolean(modal.item)}
+          editingId={modal.item?.id}
+          yearNames={yearNames}
+          classes={classes}
+          insets={insets}
+          onCancel={closeModal}
+          onSave={saveClass}
+        />
+      )}
 
       {toast && (
-        <div className={styles.toast} role="status">
-          <ThumbsUp size={28} aria-hidden="true" />
-          <span>{toast}</span>
+        <div className={`${styles.toast} ${toast.error ? styles.toastError : ''}`} role="status">
+          {toast.error ? <CircleAlert size={28} aria-hidden="true" /> : <ThumbsUp size={28} aria-hidden="true" />}
+          <span>{toast.text}</span>
         </div>
       )}
     </div>
