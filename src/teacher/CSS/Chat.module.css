@@ -1,17 +1,27 @@
 .chatPage {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: 7px;
-  min-height: calc(100vh - 113px);
-  padding: 0 10px 10px 8px;
+  display: flex;
+  width: 1243px;
+  max-width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 auto;
   box-sizing: border-box;
-  background: #F8F8F8;
+  background: transparent;
 }
 
 .chatToolbar {
   display: flex;
+  min-height: 30px;
+  align-items: center;
   justify-content: flex-end;
-  gap: 7px;
+  gap: 8px;
+  margin-right: 10px;
+}
+
+.chatToolbar .limeButton {
+  min-height: 30px;
+  padding: 0 10px;
 }
 
 .limeButton,
@@ -72,76 +82,122 @@
 
 .chatWorkspace {
   display: grid;
-  grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.6fr);
+  width: 1243px;
+  max-width: 100%;
+  height: 853px;
+  flex: 0 0 853px;
+  align-self: stretch;
+  grid-template-columns: minmax(0, 412px) minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
-  border-radius: 8px;
+  padding: 10px 10px 0;
+  box-sizing: border-box;
+  border-radius: 10px;
   background: #fff;
 }
 
 .contactPanel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
   min-width: 0;
-  min-height: 380px;
-  padding: 8px;
-  border-right: 1px solid #f0f1f3;
+  min-height: 0;
+  padding: 0;
   background: #fff;
 }
 
 .contactSearch {
   display: flex;
-  height: 38px;
+  width: 388px;
+  max-width: 100%;
+  flex: 0 0 56px;
+  height: 56px;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: 22px;
-  color: #9aa3ae;
-  background: #effbf4;
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  border-radius: 28px;
+  color: rgba(60, 60, 67, 0.3);
+  background: rgba(232, 252, 240, 0.58);
+}
+
+.contactSearch > svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin: 0 12px;
 }
 
 .contactSearch input {
   flex: 1;
   width: 0;
+  min-width: 0;
+  height: 24px;
   border: 0;
   outline: 0;
+  padding: 0;
   color: #202733;
   background: transparent;
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
+  letter-spacing: 0.5px;
 }
 
 .contactSearch input::placeholder {
-  color: #9aa3ae;
+  color: rgba(60, 60, 67, 0.3);
 }
 
 .contactSearch button {
   display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   place-items: center;
   padding: 0;
   border: 0;
-  color: #202733;
+  color: #000;
   background: transparent;
   cursor: pointer;
 }
 
+.contactSearch button svg {
+  width: 24px;
+  height: 24px;
+}
+
 .contactList {
   display: flex;
-  overflow-y: auto;
-  min-height: 0;
+  width: 100%;
+  flex: 0 0 auto;
+  overflow: visible;
   flex-direction: column;
-  margin: 6px -8px -8px;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+
+.contactListPrimary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .contactItem {
   display: flex;
   width: 100%;
-  min-height: 44px;
+  min-height: 50px;
+  flex: 0 0 50px;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
+  gap: 24px;
+  padding: 4px 16px;
+  box-sizing: border-box;
   border: 0;
-  color: #596373;
+  border-radius: 4px;
+  color: #4B5563;
   background: #fff;
   text-align: left;
   cursor: pointer;
@@ -149,35 +205,29 @@
 
 .contactItem:hover,
 .contactItem.selectedContact {
-  background: #e8fbf1;
+  background: #E8FCF0;
 }
 
 .avatar {
   position: relative;
   display: flex;
-  flex: 0 0 30px;
-  width: 30px;
-  height: 30px;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   border-radius: 50%;
   color: #3c705d;
   background: #BDD9CB;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-}
-
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .contactCopy {
   display: grid;
   flex: 1;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -189,22 +239,28 @@
 }
 
 .contactName {
-  color: #596373;
-  font-size: 10px;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .contactPreview {
-  color: #89919d;
-  font-size: 9px;
+  color: #6B7280;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .contactTime {
   flex: 0 0 auto;
-  color: #657080;
-  font-size: 9px;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
 }
 
 .unreadDot {
+  display: none;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -212,46 +268,91 @@
 }
 
 .conversationPanel {
-  display: grid;
-  grid-template-rows: 48px minmax(0, 1fr) auto auto;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 843px;
   min-width: 0;
-  min-height: 380px;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 0 0 16px;
+  box-sizing: border-box;
+  overflow: hidden;
   background: #fff;
+}
+
+.chatWorkspace:not(.chatSelected) .conversationPanel {
+  background: #E8FCF0;
 }
 
 .conversationHeader {
   display: flex;
+  width: 100%;
+  height: 70px;
+  min-height: 70px;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px;
+  box-sizing: border-box;
   background: #BDD9CB;
+}
+
+.conversationHeader .avatar {
+  width: 38px;
+  height: 38px;
+  flex-basis: 38px;
 }
 
 .conversationPerson {
   display: grid;
   flex: 1;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .conversationPerson strong {
   overflow: hidden;
-  color: #202733;
-  font-size: 11px;
-  font-weight: 600;
+  color: #111827;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .conversationPerson small {
-  color: #657080;
-  font-size: 9px;
+  color: #6B7280;
+  font-size: 12px;
+  line-height: 15px;
 }
 
 .conversationActions {
   position: relative;
-  display: none;
-  gap: 3px;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.conversationActions button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #111827;
+  background: transparent;
+  cursor: pointer;
+}
+
+.conversationActions button svg {
+  width: 24px;
+  height: 24px;
 }
 
 .backButton {
@@ -307,7 +408,6 @@
   background: #fff2f0;
 }
 
-.conversationActions button,
 .emojiButton {
   display: grid;
   width: 27px;
@@ -326,61 +426,80 @@
   background: rgb(255 255 255 / 45%);
 }
 
+.emojiButton {
+  position: absolute;
+  top: 50%;
+  right: 64px;
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+}
+
 .chatMessages {
   display: flex;
   overflow-y: auto;
+  width: 100%;
   min-height: 0;
+  flex: 1 1 auto;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 16px;
-  background-color: #F8F8F8;
-  background-image: radial-gradient(circle, rgba(107, 114, 128, 0.14) 1px, transparent 1px);
-  background-position: center top;
-  background-repeat: repeat;
-  background-size: 18px 18px;
+  gap: 16px;
+  padding: 0 32px;
+  box-sizing: border-box;
+  background-color: transparent;
+  background-image: none;
 }
 
 .dayDivider {
   align-self: center;
-  margin: auto 0 2px;
-  padding: 3px 8px;
-  border-radius: 12px;
-  color: #657080;
-  background: rgb(255 255 255 / 85%);
-  font-size: 9px;
+  margin: auto 0 12px;
+  padding: 0;
+  color: #6B7280;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 15px;
 }
 
 .chatBubble {
   display: grid;
-  max-width: min(78%, 420px);
-  gap: 4px;
+  width: min(480px, 100%);
+  min-width: 120px;
+  max-width: 480px;
+  flex: 0 0 auto;
+  gap: 2px;
   align-self: flex-start;
-  padding: 8px 10px 5px;
-  border-radius: 11px 11px 11px 3px;
-  color: #596373;
-  background: #effbf4;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border-radius: 14px 14px 14px 4px;
+  color: #4B5563;
+  background: #E5F588;
 }
 
 .chatBubble p {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .chatBubble time {
   justify-self: end;
-  color: #89919d;
-  font-size: 8px;
+  color: #4B5563;
+  font-size: 10px;
+  line-height: 12px;
 }
 
 .ownMessage {
+  width: 132px;
+  min-height: 49px;
   align-self: flex-end;
-  border-radius: 11px 11px 3px 11px;
-  color: #202733;
-  background: #E5F588;
+  border-radius: 14px 14px 4px 14px;
+  color: #4B5563;
+  background: #BDD9CB;
 }
 
 .noMessages,
@@ -393,7 +512,7 @@
   padding: 20px;
   box-sizing: border-box;
   color: #737e8d;
-  background: #e8fbf1;
+  background: transparent;
   text-align: center;
 }
 
@@ -419,40 +538,53 @@
 }
 
 .composer {
+  position: relative;
   display: flex;
+  width: calc(100% - 64px);
+  height: 43px;
+  min-height: 43px;
+  flex: 0 0 43px;
   align-items: center;
-  gap: 5px;
-  margin: 0 10px 8px;
-  padding: 3px 4px;
-  border: 1px solid #cdd2d8;
-  border-radius: 20px;
-  background: #fff;
+  gap: 0;
+  margin: 0 32px;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .composer > input {
-  flex: 1;
   min-width: 0;
-  height: 27px;
-  padding: 0 5px;
-  border: 0;
+  height: 43px;
+  flex: 1 1 auto;
+  margin: 0 8px 0 0;
+  padding: 12px 48px 12px 16px;
+  box-sizing: border-box;
+  border: 0.5px solid #6B7280;
+  border-radius: 14px;
   outline: 0;
   color: #202733;
+  background: #F2F2F2;
   font: inherit;
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .composer > input::placeholder {
-  color: #89919d;
+  color: #6B7280;
 }
 
 .attachButton {
   display: grid;
-  width: 25px;
-  height: 25px;
-  flex: 0 0 auto;
+  width: 33px;
+  height: 43px;
+  flex: 0 0 33px;
   place-items: center;
-  color: #657080;
+  margin-right: 16px;
+  color: #6B7280;
   cursor: pointer;
+}
+
+.attachButton svg {
+  width: 17px;
+  height: 17px;
 }
 
 .attachButton input {
@@ -461,19 +593,24 @@
 
 .sendButton {
   display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
+  width: 56px;
+  height: 43px;
+  flex: 0 0 56px;
   place-items: center;
   border: 0;
-  border-radius: 50%;
-  color: #202733;
+  border-radius: 14px;
+  color: #111827;
   background: #BDD9CB;
   cursor: pointer;
 }
 
+.sendButton svg {
+  width: 24px;
+  height: 24px;
+}
+
 .sendButton:disabled {
-  opacity: 0.55;
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -579,13 +716,20 @@
 
 @media (max-width: 760px) {
   .chatPage {
+    width: 100%;
     min-height: calc(100vh - 126px);
     padding-right: 8px;
     padding-left: 8px;
   }
 
   .chatWorkspace {
+    width: 100%;
+    height: auto;
+    min-height: 450px;
+    flex: 1 1 auto;
     grid-template-columns: minmax(135px, 0.8fr) minmax(0, 1.3fr);
+    padding: 0;
+    border-radius: 8px;
   }
 
   .contactPanel,
@@ -716,6 +860,7 @@
     display: flex;
     flex: 1;
     width: 100%;
+    height: auto;
     min-height: 0;
     flex-direction: column;
     overflow: hidden;
@@ -726,6 +871,7 @@
     display: grid;
     flex: 1;
     width: 100%;
+    height: auto;
     min-height: 0;
     grid-template-rows: 82px minmax(0, 1fr) 58px;
     overflow: hidden;
@@ -733,16 +879,13 @@
 
   .contactPanel {
     min-height: 165px;
-    max-height: 220px;
+    max-height: none;
     border-right: 0;
     border-bottom: 1px solid #f0f1f3;
   }
 
-  .contactList {
-    overflow-y: auto;
-  }
-
   .conversationPanel {
+    gap: 0;
     min-height: 0;
   }
 
@@ -815,8 +958,6 @@
     gap: 14px;
     min-height: 0;
     padding: 14px 0 12px;
-    background-position: center top;
-    background-size: 386px auto;
   }
 
   .dayDivider {
@@ -878,12 +1019,468 @@
     height: 21px;
   }
 
-  .chatToolbar {
-    gap: 5px;
+}
+
+@media (min-width: 761px) {
+  .chatPage {
+    height: min(891px, calc(100vh - 112px));
   }
 
-  .chatToolbar .limeButton {
+  .chatWorkspace {
+    height: auto;
+    flex: 1 1 auto;
+  }
+
+  .contactPanel,
+  .conversationPanel {
+    height: 100%;
+  }
+
+  .conversationPanel {
+    gap: 8px;
+  }
+
+  .contactSearch {
+    min-width: 388px;
+    max-width: 388px;
+  }
+
+  .contactPanel {
+    overflow-y: hidden;
+  }
+
+  .contactList {
+    height: min(752px, calc(100% - 80px));
+    flex-basis: auto;
+    overflow-y: auto;
+    gap: 4px;
+  }
+
+  .contactItem {
+    min-height: 0;
+    flex: none;
+    padding: 4px 16px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1024px) and (max-height: 880px) {
+  .contactItem {
+    gap: 12px;
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .contactCopy {
+    gap: 0;
+  }
+
+  .contactName {
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .contactPreview {
+    font-size: 10px;
+    line-height: 12px;
+  }
+}
+
+@media (min-width: 521px) and (max-width: 1024px) {
+  .chatPage {
+    width: min(744px, 100%);
+    height: min(891px, calc(100dvh - 112px));
+    min-height: 0;
+    background: #F8F8F8;
+  }
+
+  .chatWorkspace {
+    height: auto;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 10px 0;
+  }
+
+  .contactPanel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
     padding: 0 6px;
-    font-size: 9px;
+  }
+
+  .contactSearch {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .contactList {
+    height: min(752px, calc(100% - 80px));
+    min-height: 0;
+    flex: 0 1 auto;
+    overflow-y: auto;
+  }
+
+  .contactListPrimary {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .contactItem {
+    min-height: 50px;
+    flex: 0 0 50px;
+    gap: 24px;
+    padding: 4px 16px;
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+    font-size: 12px;
+  }
+
+  .contactName {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .contactPreview {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .contactTime {
+    display: block;
+    font-size: 14px;
+  }
+
+  .conversationPanel {
+    display: none;
+  }
+
+  :global(body.teacher-chat-open) {
+    overflow: hidden;
+  }
+
+  :global(body.teacher-chat-open) .chatPage {
+    display: flex;
+    width: min(744px, 100%);
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    padding: 0;
+    gap: 0;
+  }
+
+  :global(body.teacher-chat-open) .chatToolbar {
+    display: none;
+  }
+
+  :global(body.teacher-chat-open) .chatWorkspace {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    background: #F8F8F8;
+  }
+
+  :global(body.teacher-chat-open) .chatWorkspace .contactPanel {
+    display: none;
+  }
+
+  :global(body.teacher-chat-open) .chatWorkspace .conversationPanel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    gap: 0;
+    background: #F8F8F8;
+  }
+
+  :global(body.teacher-chat-open) .chatMessages {
+    background-color: #F8F8F8;
+    flex: 1 1 0;
+    padding-bottom: 16px;
+  }
+
+  :global(body.teacher-chat-open) .ownMessage {
+    height: 49px;
+    min-height: 49px;
+    flex: 0 0 49px;
+  }
+
+  :global(body.teacher-chat-open) .backButton {
+    display: grid;
+  }
+
+  :global(body.teacher-chat-open) .composer {
+    width: calc(100% - 32px);
+    min-height: 43px;
+    flex: 0 0 43px;
+    margin: 0 16px 12px;
+    z-index: 1;
+  }
+}
+
+@media (min-width: 1025px) {
+  .contactItem {
+    height: 50px;
+    min-height: 50px;
+    flex: 0 0 50px;
+    gap: 24px;
+    padding: 4px 16px;
+  }
+}
+
+@media (min-width: 521px) {
+  .conversationActions button:hover {
+    background: transparent;
+  }
+}
+
+@media (max-width: 520px) {
+  :global(body.teacher-chat-open) [class*="topbar"] {
+    display: none;
+  }
+
+  .chatToolbar .limeButton:first-child {
+    display: none;
+  }
+
+  .contactPanel {
+    height: 100%;
+    min-height: 0;
+    gap: 16px;
+    overflow: hidden;
+    padding: 6px;
+  }
+
+  .contactSearch {
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
+    flex-basis: 48px;
+    border-radius: 24px;
+  }
+
+  .contactSearch input {
+    font-size: 14px;
+  }
+
+  .contactList {
+    min-height: 0;
+    flex: 1 1 0;
+    overflow-y: auto;
+  }
+
+  .contactListPrimary {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .contactItem {
+    min-height: 50px;
+    flex: 0 0 50px;
+    gap: 12px;
+    padding: 4px 10px;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 11px;
+  }
+
+  .contactName {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .contactPreview {
+    font-size: 10px;
+    line-height: 13px;
+  }
+
+  .contactTime {
+    display: block;
+    font-size: 12px;
+  }
+
+  .noChats {
+    min-height: 100%;
+    flex: 1 1 auto;
+    background: #F8F8F8;
+  }
+
+  :global(body.teacher-chat-open) .chatPage {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    gap: 0;
+    padding: 0;
+  }
+
+  :global(body.teacher-chat-open) .chatToolbar {
+    display: none;
+  }
+
+  :global(body.teacher-chat-open) .chatWorkspace.chatSelected {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  :global(body.teacher-chat-open) .chatWorkspace.chatSelected .conversationPanel {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 0 0 12px;
+    background: #F8F8F8;
+  }
+
+  :global(body.teacher-chat-open) .conversationHeader {
+    height: 70px;
+    min-height: 70px;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+
+  :global(body.teacher-chat-open) .conversationHeader .avatar {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+  }
+
+  :global(body.teacher-chat-open) .conversationPerson strong {
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  :global(body.teacher-chat-open) .conversationPerson small {
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  :global(body.teacher-chat-open) .conversationActions {
+    gap: 4px;
+  }
+
+  :global(body.teacher-chat-open) .conversationActions button {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  :global(body.teacher-chat-open) .chatMessages {
+    min-height: 0;
+    flex: 1 1 0;
+    gap: 14px;
+    overflow-y: auto;
+    padding: 0 12px 16px;
+    background: #F8F8F8;
+    background-image: none;
+  }
+
+  :global(body.teacher-chat-open) .dayDivider {
+    margin: auto 0 12px;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  :global(body.teacher-chat-open) .chatBubble {
+    max-width: 82%;
+    gap: 2px;
+    padding: 8px 16px;
+    border-radius: 14px 14px 14px 4px;
+  }
+
+  :global(body.teacher-chat-open) .chatBubble p {
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  :global(body.teacher-chat-open) .chatBubble time {
+    font-size: 10px;
+    line-height: 12px;
+  }
+
+  :global(body.teacher-chat-open) .ownMessage {
+    width: 132px;
+    height: 49px;
+    min-height: 49px;
+    flex: 0 0 49px;
+    border-radius: 14px 14px 4px 14px;
+    color: #4B5563;
+    background: #BDD9CB;
+  }
+
+  :global(body.teacher-chat-open) .composer {
+    width: calc(100% - 32px);
+    height: 43px;
+    min-height: 43px;
+    flex: 0 0 43px;
+    align-items: center;
+    gap: 0;
+    margin: 0 16px 12px;
+    padding: 0;
+    z-index: 1;
+  }
+
+  :global(body.teacher-chat-open) .attachButton {
+    width: 33px;
+    height: 43px;
+    flex: 0 0 33px;
+    margin-right: 8px;
+  }
+
+  :global(body.teacher-chat-open) .composer > input {
+    order: 2;
+    height: 43px;
+    padding: 12px 48px 12px 16px;
+    border: 0.5px solid #6B7280;
+    border-radius: 14px;
+    font-size: 16px;
+  }
+
+  :global(body.teacher-chat-open) .emojiButton {
+    right: 64px;
+    width: 32px;
+    height: 32px;
+    background: transparent;
+  }
+
+  :global(body.teacher-chat-open) .sendButton {
+    width: 56px;
+    height: 43px;
+    flex: 0 0 56px;
+    order: 4;
+    border-radius: 14px;
+    background: #BDD9CB;
   }
 }

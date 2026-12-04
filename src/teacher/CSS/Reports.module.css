@@ -360,10 +360,15 @@
     padding: 0 8px 76px;
   }
 
+  .pageActions {
+    margin-bottom: 8px;
+  }
+
   .statsGrid {
     display: flex;
     overflow-x: auto;
-    gap: 12px;
+    gap: 8px;
+    margin-bottom: 8px;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -374,16 +379,47 @@
   }
 
   .statCard {
-    flex: 0 0 calc((100% - 12px) / 2);
+    min-height: 108px;
+    flex: 0 0 250px;
+    padding: 12px 8px;
     scroll-snap-align: start;
+  }
+
+  .statLabel {
+    font-size: 14px;
+  }
+
+  .statValue {
+    margin: 14px 0 8px;
+    font-size: 30px;
+  }
+
+  .statDetail {
+    font-size: 13px;
   }
 
   .contentGrid {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   .reportsCard {
     order: -1;
+    padding-top: 10px;
+  }
+
+  .card {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .cardHeader h2 {
+    font-size: 20px;
+  }
+
+  .viewAllButton {
+    min-height: 36px;
+    padding: 0 10px;
   }
 
   .pageActions {
@@ -397,6 +433,38 @@
 
   .viewAllButton {
     width: auto;
+  }
+
+  .reportList {
+    padding-left: 7px;
+  }
+
+  .reportItem {
+    gap: 6px;
+  }
+
+  .reportIcon {
+    width: 18px;
+    height: 18px;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .reportTitle {
+    font-size: 14px;
+  }
+
+  .reportMeta {
+    font-size: 12px;
+  }
+
+  .performanceMeta {
+    padding-left: 24px;
+    font-size: 15px;
+  }
+
+  .muted {
+    font-size: 14px;
   }
 
   .reportTitle {

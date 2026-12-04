@@ -484,10 +484,15 @@
   }
 
   .viewAllButton {
-    min-width: 74px;
-    min-height: 40px;
-    padding: 0 11px;
-    font-size: 13px;
+    width: 65px;
+    height: 35px;
+    min-width: 65px;
+    min-height: 35px;
+    flex: 0 0 65px;
+    padding: 0;
+    border-radius: 4px;
+    font-size: 12px;
+    box-sizing: border-box;
   }
 
   .tableWrap {

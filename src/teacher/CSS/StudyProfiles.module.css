@@ -2955,3 +2955,28 @@
     flex-direction: column;
   }
 }
+
+@media (max-width: 600px) {
+  .studentProfilesPage .controls {
+    grid-template-columns: minmax(0, 1fr) 78px 50px;
+  }
+
+  .studentProfilesPage .searchBox,
+  .studentProfilesPage .filterButton,
+  .studentProfilesPage .addButton {
+    min-height: 50px;
+  }
+
+  .studentProfilesPage .filterButton {
+    width: 78px;
+  }
+
+  .studentProfilesPage .addButton {
+    width: 50px;
+  }
+
+  .studentProfilesPage .metricCard {
+    min-height: 62px;
+    flex-basis: 42%;
+  }
+}

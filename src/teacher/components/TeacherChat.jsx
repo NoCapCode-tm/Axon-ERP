@@ -1,30 +1,26 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  EllipsisVertical,
-  Mic,
   Paperclip,
-  Phone,
-  Search,
-  Send,
   Smile,
-  Video,
   X,
 } from 'lucide-react';
 import styles from '../CSS/Chat.module.css';
 
 const contacts = Array.from({ length: 14 }, (_, index) => ({
   id: `contact-${index + 1}`,
-  name: index === 0 ? 'Priya Singh' : 'Mrs. Aishwarya',
-  role: index === 0 ? 'Admin' : 'Parent',
+  name: 'Mrs. Aishwarya',
+  role: 'Parent',
   preview: 'I will check and let you know',
   time: 'Now',
   unread: index !== 0,
 }));
 
-function ContactAvatar() {
+function ContactAvatar({ name }) {
+  const initials = name.split(' ').map((part) => part[0]).join('').slice(0, 2);
+
   return (
-    <span className={styles.avatar} aria-hidden="true">PS</span>
+    <span className={styles.avatar} aria-hidden="true">{initials}</span>
   );
 }
 
@@ -86,69 +82,45 @@ function MeetingDialog({ onClose, onSchedule }) {
   );
 }
 
-function ContactPicker({ onClose, onSelect }) {
-  return (
-    <div
-      className={styles.dialogBackdrop}
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <section className={styles.pickerDialog} role="dialog" aria-modal="true" aria-labelledby="contact-picker-title">
-        <div className={styles.dialogHeading}>
-          <h2 id="contact-picker-title">Start a new chat</h2>
-          <button type="button" aria-label="Close contact picker" onClick={onClose}><X size={19} /></button>
-        </div>
-        <div className={styles.pickerContacts}>
-          {contacts.map((contact) => (
-            <button
-              type="button"
-              className={styles.contactItem}
-              key={contact.id}
-              onClick={() => onSelect(contact)}
-            >
-              <ContactAvatar />
-              <span className={styles.contactCopy}>
-                <span className={styles.contactName}>{contact.name}</span>
-                <span className={styles.contactPreview}>{contact.role}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 function TeacherChat({ initialContacts = contacts }) {
   const [contactsState, setContactsState] = useState(initialContacts);
-  const [selectedContactId, setSelectedContactId] = useState(null);
-  const [search, setSearch] = useState('');
-  const [messages, setMessages] = useState(() => (
-    initialContacts.some((contact) => contact.id === contacts[0].id)
-      ? { [contacts[0].id]: startingMessages }
-      : {}
+  const [selectedContactId, setSelectedContactId] = useState(initialContacts[0]?.id ?? null);
+  const [contactListView, setContactListView] = useState(() => (
+    typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 1024px)').matches
   ));
+  const [search, setSearch] = useState('');
+  const [messages, setMessages] = useState(() =>
+    Object.fromEntries(initialContacts.map((contact) => [contact.id, startingMessages]))
+  );
   const [messageText, setMessageText] = useState('');
   const [meetingOpen, setMeetingOpen] = useState(false);
   const [meetingStatus, setMeetingStatus] = useState('');
   const [actionStatus, setActionStatus] = useState('');
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
-  const [contactPickerOpen, setContactPickerOpen] = useState(false);
+  const [clearConfirmScope, setClearConfirmScope] = useState(null);
+  const chatMessagesRef = useRef(null);
   const conversationActionsRef = useRef(null);
 
   const selectedContact = contactsState.find((contact) => contact.id === selectedContactId);
+  const chatSelected = Boolean(selectedContact) && !contactListView;
   const visibleContacts = useMemo(() => contactsState.filter((contact) =>
     contact.name.toLowerCase().includes(search.trim().toLowerCase())
   ), [search, contactsState]);
-  const selectedMessages = messages[selectedContactId] || [];
+  const selectedMessages = selectedContactId
+    ? messages[selectedContactId] ?? startingMessages
+    : [];
 
   useEffect(() => {
-    document.body.classList.toggle('teacher-chat-open', Boolean(selectedContact));
+    document.body.classList.toggle('teacher-chat-open', chatSelected);
     return () => document.body.classList.remove('teacher-chat-open');
-  }, [selectedContact]);
+  }, [chatSelected]);
+
+  useEffect(() => {
+    const chatMessages = chatMessagesRef.current;
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+  }, [chatSelected, selectedContactId, selectedMessages.length]);
 
   useEffect(() => {
     if (!optionsOpen) return undefined;
@@ -161,6 +133,7 @@ function TeacherChat({ initialContacts = contacts }) {
 
   const selectContact = (contact) => {
     setSelectedContactId(contact.id);
+    setContactListView(false);
     setSearch('');
     setContactsState((current) => {
       const existingContact = current.find((item) => item.id === contact.id);
@@ -171,7 +144,6 @@ function TeacherChat({ initialContacts = contacts }) {
     });
     setActionStatus('');
     setOptionsOpen(false);
-    setContactPickerOpen(false);
   };
 
   const clearSelectedConversation = () => {
@@ -183,12 +155,24 @@ function TeacherChat({ initialContacts = contacts }) {
         : contact
     ));
     setActionStatus('Conversation messages cleared.');
-    setClearConfirmOpen(false);
+    setClearConfirmScope(null);
+    setOptionsOpen(false);
+  };
+
+  const clearAllConversations = () => {
+    setMessages({});
+    setContactsState([]);
+    setSelectedContactId(null);
+    setMessageText('');
+    setSearch('');
+    setActionStatus('');
+    setClearConfirmScope(null);
     setOptionsOpen(false);
   };
 
   const backToConversations = () => {
     setSelectedContactId(null);
+    setContactListView(true);
     setMessageText('');
     setActionStatus('');
     setOptionsOpen(false);
@@ -211,7 +195,7 @@ function TeacherChat({ initialContacts = contacts }) {
     };
     setMessages((current) => ({
       ...current,
-      [selectedContactId]: [...(current[selectedContactId] || []), message],
+      [selectedContactId]: [...(current[selectedContactId] ?? startingMessages), message],
     }));
     setContactsState((current) => current.map((contact) =>
       contact.id === selectedContactId ? { ...contact, preview: text, time: 'Now' } : contact
@@ -233,30 +217,50 @@ function TeacherChat({ initialContacts = contacts }) {
     window.setTimeout(() => setActionStatus(''), 2500);
   };
 
+  const renderContact = (contact) => (
+    <button
+      className={`${styles.contactItem}${selectedContactId === contact.id ? ` ${styles.selectedContact}` : ''}`}
+      key={contact.id}
+      type="button"
+      aria-current={selectedContactId === contact.id ? 'true' : undefined}
+      onClick={() => selectContact(contact)}
+    >
+      <ContactAvatar name={contact.name} />
+      <span className={styles.contactCopy}>
+        <span className={styles.contactName}>{contact.name}</span>
+        <span className={styles.contactPreview}>{contact.preview}</span>
+      </span>
+      <span className={styles.contactTime}>{contact.time}</span>
+      {contact.unread && <span className={styles.unreadDot} aria-label="Unread" />}
+    </button>
+  );
+
   return (
     <section className={styles.chatPage} aria-label="SETU messaging">
-      {!selectedContact && (
-        <div className={styles.chatToolbar}>
-          <button type="button" className={styles.limeButton} onClick={markAllRead}>
-            Mark all as read
-          </button>
-          <button type="button" className={styles.limeButton} onClick={() => setMeetingOpen(true)}>
-            Schedule a meeting
-          </button>
-        </div>
-      )}
+      <div className={styles.chatToolbar}>
+        <button type="button" className={styles.limeButton} onClick={markAllRead}>
+          Mark all as read
+        </button>
+        <button type="button" className={styles.limeButton} onClick={() => setMeetingOpen(true)}>
+          Schedule a meeting
+        </button>
+      </div>
 
       {meetingStatus && <p className={styles.statusMessage} role="status">{meetingStatus}</p>}
 
-      <div className={`${styles.chatWorkspace}${selectedContact ? ` ${styles.chatSelected}` : ''}`}>
+      <div className={`${styles.chatWorkspace}${chatSelected ? ` ${styles.chatSelected}` : ''}`}>
         <aside className={styles.contactPanel} aria-label="Conversations">
           <label className={styles.contactSearch}>
-            <Search size={17} aria-hidden="true" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <g transform="translate(-28 -16)">
+                <path d="M47.6 37L41.3 30.7C40.8 31.1 40.225 31.4167 39.575 31.65C38.925 31.8833 38.2333 32 37.5 32C35.6833 32 34.1458 31.3708 32.8875 30.1125C31.6292 28.8542 31 27.3167 31 25.5C31 23.6833 31.6292 22.1458 32.8875 20.8875C34.1458 19.6292 35.6833 19 37.5 19C39.3167 19 40.8542 19.6292 42.1125 20.8875C43.3708 22.1458 44 23.6833 44 25.5C44 26.2333 43.8833 26.925 43.65 27.575C43.4167 28.225 43.1 28.8 42.7 29.3L49 35.6L47.6 37ZM37.5 30C38.75 30 39.8125 29.5625 40.6875 28.6875C41.5625 27.8125 42 26.75 42 25.5C42 24.25 41.5625 23.1875 40.6875 22.3125C39.8125 21.4375 38.75 21 37.5 21C36.25 21 35.1875 21.4375 34.3125 22.3125C33.4375 23.1875 33 24.25 33 25.5C33 26.75 33.4375 27.8125 34.3125 28.6875C35.1875 29.5625 36.25 30 37.5 30Z" fill="#3C3C43" fillOpacity="0.3" />
+              </g>
+            </svg>
             <span className={styles.visuallyHidden}>Search conversations</span>
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search..."
+              placeholder="Search......."
             />
             <button
               type="button"
@@ -264,30 +268,24 @@ function TeacherChat({ initialContacts = contacts }) {
               title="Voice search is unavailable"
               onClick={() => setActionStatus('Voice search is not available in this preview.')}
             >
-              <Mic size={17} aria-hidden="true" />
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <g transform="translate(-360 -16)">
+                  <path d="M372 30C371.167 30 370.458 29.7083 369.875 29.125C369.292 28.5417 369 27.8333 369 27V21C369 20.1667 369.292 19.4583 369.875 18.875C370.458 18.2917 371.167 18 372 18C372.833 18 373.542 18.2917 374.125 18.875C374.708 19.4583 375 20.1667 375 21V27C375 27.8333 374.708 28.5417 374.125 29.125C373.542 29.7083 372.833 30 372 30ZM371 37V33.925C369.267 33.6917 367.833 32.9167 366.7 31.6C365.567 30.2833 365 28.75 365 27H367C367 28.3833 367.488 29.5625 368.463 30.5375C369.438 31.5125 370.617 32 372 32C373.383 32 374.562 31.5125 375.538 30.5375C376.513 29.5625 377 28.3833 377 27H379C379 28.75 378.433 30.2833 377.3 31.6C376.167 32.9167 374.733 33.6917 373 33.925V37H371Z" fill="black" />
+                </g>
+              </svg>
             </button>
           </label>
           <div className={styles.contactList}>
-            {visibleContacts.length ? visibleContacts.map((contact) => (
-              <button
-                className={`${styles.contactItem}${selectedContactId === contact.id ? ` ${styles.selectedContact}` : ''}`}
-                key={contact.id}
-                type="button"
-                aria-current={selectedContactId === contact.id ? 'true' : undefined}
-                onClick={() => selectContact(contact)}
-              >
-                <ContactAvatar />
-                <span className={styles.contactCopy}>
-                  <span className={styles.contactName}>{contact.name}</span>
-                  <span className={styles.contactPreview}>{contact.preview}</span>
-                </span>
-                <span className={styles.contactTime}>{contact.time}</span>
-                {contact.unread && <span className={styles.unreadDot} aria-label="Unread" />}
-              </button>
-            )) : (
+            {visibleContacts.length ? (
+              <>
+                <div className={styles.contactListPrimary}>
+                  {visibleContacts.map(renderContact)}
+                </div>
+              </>
+            ) : (
               <div className={styles.noChats}>
                 <h2>No Chats</h2>
-                <button type="button" className={styles.limeButton} onClick={() => setContactPickerOpen(true)}>
+                <button type="button" className={styles.limeButton}>
                   Start a new chat
                 </button>
               </div>
@@ -307,17 +305,21 @@ function TeacherChat({ initialContacts = contacts }) {
                 >
                   <ArrowLeft size={18} aria-hidden="true" />
                 </button>
-                <ContactAvatar />
+                <ContactAvatar name={selectedContact.name} />
                 <span className={styles.conversationPerson}>
                   <strong>{selectedContact.name}</strong>
                   <small>{selectedContact.role}</small>
                 </span>
                 <div className={styles.conversationActions} ref={conversationActionsRef}>
                   <button type="button" aria-label="Start voice call" onClick={() => showUnavailableAction('Voice calling')}>
-                    <Phone size={17} />
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M19.95 21C17.8667 21 15.8083 20.546 13.775 19.638C11.7417 18.73 9.89167 17.4423 8.225 15.775C6.55833 14.1077 5.271 12.2577 4.363 10.225C3.455 8.19233 3.00067 6.134 3 4.05C3 3.75 3.1 3.5 3.3 3.3C3.5 3.1 3.75 3 4.05 3H8.1C8.33333 3 8.54167 3.07933 8.725 3.238C8.90833 3.39667 9.01667 3.584 9.05 3.8L9.7 7.3C9.73333 7.56667 9.725 7.79167 9.675 7.975C9.625 8.15833 9.53333 8.31667 9.4 8.45L6.975 10.9C7.30833 11.5167 7.704 12.1123 8.162 12.687C8.62 13.2617 9.12433 13.816 9.675 14.35C10.1917 14.8667 10.7333 15.346 11.3 15.788C11.8667 16.23 12.4667 16.634 13.1 17L15.45 14.65C15.6 14.5 15.796 14.3877 16.038 14.313C16.28 14.2383 16.5173 14.2173 16.75 14.25L20.2 14.95C20.4333 15.0167 20.625 15.1377 20.775 15.313C20.925 15.4883 21 15.684 21 15.9V19.95C21 20.25 20.9 20.5 20.7 20.7C20.5 20.9 20.25 21 19.95 21Z" fill="#111827" />
+                    </svg>
                   </button>
                   <button type="button" aria-label="Start video call" onClick={() => showUnavailableAction('Video calling')}>
-                    <Video size={17} />
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M9 16H11V13H14V11H11V8H9V11H6V13H9V16ZM4 20C3.45 20 2.97933 19.8043 2.588 19.413C2.19667 19.0217 2.00067 18.5507 2 18V6C2 5.45 2.196 4.97933 2.588 4.588C2.98 4.19667 3.45067 4.00067 4 4H16C16.55 4 17.021 4.196 17.413 4.588C17.805 4.98 18.0007 5.45067 18 6V10.5L22 6.5V17.5L18 13.5V18C18 18.55 17.8043 19.021 17.413 19.413C17.0217 19.805 16.5507 20.0007 16 20H4Z" fill="#111827" />
+                    </svg>
                   </button>
                   <button
                     type="button"
@@ -325,7 +327,9 @@ function TeacherChat({ initialContacts = contacts }) {
                     aria-expanded={optionsOpen}
                     onClick={() => setOptionsOpen((current) => !current)}
                   >
-                    <EllipsisVertical size={18} />
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                      <path d="M14 18C14 18.5304 13.7893 19.0391 13.4142 19.4142C13.0391 19.7893 12.5304 20 12 20C11.4696 20 10.9609 19.7893 10.5858 19.4142C10.2107 19.0391 10 18.5304 10 18C10 17.4696 10.2107 16.9609 10.5858 16.5858C10.9609 16.2107 11.4696 16 12 16C12.5304 16 13.0391 16.2107 13.4142 16.5858C13.7893 16.9609 14 17.4696 14 18ZM14 12C14 12.5304 13.7893 13.0391 13.4142 13.4142C13.0391 13.7893 12.5304 14 12 14C11.4696 14 10.9609 13.7893 10.5858 13.4142C10.2107 13.0391 10 12.5304 10 12C10 11.4696 10.2107 10.9609 10.5858 10.5858C10.9609 10.2107 11.4696 10 12 10C12.5304 10 13.0391 10.2107 13.4142 10.5858C13.7893 10.9609 14 11.4696 14 12ZM12 8C12.5304 8 13.0391 7.78929 13.4142 7.41421C13.7893 7.03914 14 6.53043 14 6C14 5.46957 13.7893 4.96086 13.4142 4.58579C13.0391 4.21071 12.5304 4 12 4C11.4696 4 10.9609 4.21071 10.5858 4.58579C10.2107 4.96086 10 5.46957 10 6C10 6.53043 10.2107 7.03914 10.5858 7.41421C10.9609 7.78929 11.4696 8 12 8Z" fill="#111827" />
+                    </svg>
                   </button>
                   {optionsOpen && (
                     <div className={styles.conversationMenu} role="menu">
@@ -334,17 +338,27 @@ function TeacherChat({ initialContacts = contacts }) {
                         role="menuitem"
                         onClick={() => {
                           setOptionsOpen(false);
-                          setClearConfirmOpen(true);
+                          setClearConfirmScope('selected');
                         }}
                       >
                         Clear
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setOptionsOpen(false);
+                          setClearConfirmScope('all');
+                        }}
+                      >
+                        Clear all
                       </button>
                     </div>
                   )}
                 </div>
               </header>
 
-              <div className={styles.chatMessages} aria-live="polite">
+              <div className={styles.chatMessages} aria-live="polite" ref={chatMessagesRef}>
                 {selectedMessages.length === 0 ? (
                   <div className={styles.noMessages}>
                     <h2>No Messages Yet</h2>
@@ -392,7 +406,9 @@ function TeacherChat({ initialContacts = contacts }) {
                   <Smile size={16} />
                 </button>
                 <button className={styles.sendButton} type="submit" aria-label="Send message" disabled={!messageText.trim()}>
-                  <Send size={17} aria-hidden="true" />
+                  <svg width="18" height="21" viewBox="0 0 18 21" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M17.5158 2.01275C17.9478 0.81775 16.7898 -0.34025 15.5948 0.0927503L0.989804 5.37475C-0.209196 5.80875 -0.354196 7.44475 0.748804 8.08375L5.4108 10.7828L9.5738 6.61975C9.76241 6.43759 10.015 6.3368 10.2772 6.33908C10.5394 6.34135 10.7902 6.44652 10.9756 6.63193C11.161 6.81734 11.2662 7.06815 11.2685 7.33035C11.2708 7.59255 11.17 7.84515 10.9878 8.03375L6.8248 12.1968L9.5248 16.8587C10.1628 17.9618 11.7988 17.8158 12.2328 16.6178L17.5158 2.01275Z" fill="#111827" />
+                  </svg>
                 </button>
               </form>
             </>
@@ -408,36 +424,38 @@ function TeacherChat({ initialContacts = contacts }) {
       {meetingOpen && (
         <MeetingDialog onClose={() => setMeetingOpen(false)} onSchedule={scheduleMeeting} />
       )}
-      {contactPickerOpen && (
-        <ContactPicker
-          onClose={() => setContactPickerOpen(false)}
-          onSelect={selectContact}
-        />
-      )}
-      {clearConfirmOpen && (
+      {clearConfirmScope && (
         <div
           className={styles.dialogBackdrop}
           role="presentation"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setClearConfirmOpen(false);
+            if (event.target === event.currentTarget) setClearConfirmScope(null);
           }}
         >
           <section className={styles.meetingDialog} role="alertdialog" aria-modal="true" aria-labelledby="clear-chat-title">
             <div className={styles.dialogHeading}>
-              <h2 id="clear-chat-title">Clear conversation?</h2>
-              <button type="button" aria-label="Close confirmation" onClick={() => setClearConfirmOpen(false)}>
+              <h2 id="clear-chat-title">
+                {clearConfirmScope === 'all' ? 'Clear all conversations?' : 'Clear conversation?'}
+              </h2>
+              <button type="button" aria-label="Close confirmation" onClick={() => setClearConfirmScope(null)}>
                 <X size={19} />
               </button>
             </div>
             <p className={styles.confirmText}>
-              This clears the messages in this conversation from the current view. The contact will stay in your list.
+              {clearConfirmScope === 'all'
+                ? 'This clears all conversations and returns to the empty chats screen.'
+                : 'This clears the messages in this conversation from the current view. The contact will stay in your list.'}
             </p>
             <div className={styles.meetingActions}>
-              <button type="button" className={styles.secondaryButton} onClick={() => setClearConfirmOpen(false)}>
+              <button type="button" className={styles.secondaryButton} onClick={() => setClearConfirmScope(null)}>
                 Cancel
               </button>
-              <button type="button" className={styles.dangerButton} onClick={clearSelectedConversation}>
-                Clear messages
+              <button
+                type="button"
+                className={styles.dangerButton}
+                onClick={clearConfirmScope === 'all' ? clearAllConversations : clearSelectedConversation}
+              >
+                {clearConfirmScope === 'all' ? 'Clear all messages' : 'Clear messages'}
               </button>
             </div>
           </section>
