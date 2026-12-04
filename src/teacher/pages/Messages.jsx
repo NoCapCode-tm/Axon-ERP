@@ -51,6 +51,17 @@ const initialPosts = [
   },
 ];
 
+const tabletCircularPost = {
+  id: 'holiday-circular-copy',
+  type: 'Circular',
+  title: 'Holiday Circular',
+  audience: 'Entire school',
+  date: '25/08/26',
+  description:
+    'Dear Parents,\nThe school will remain closed from 21 October 2025 to 25 October 2025 on account of the festival holidays.',
+  status: 'Posted',
+};
+
 const initialDrafts = [
   { id: 'fees-1', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
   { id: 'fees-2', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
@@ -73,7 +84,7 @@ function formatDate(value) {
   return `${day}/${month}/${year.slice(-2)}`;
 }
 
-function MessageCard({ post }) {
+function MessageCard({ post, className = '' }) {
   const [expanded, setExpanded] = useState(false);
   const [liked, setLiked] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
@@ -123,7 +134,7 @@ function MessageCard({ post }) {
   };
 
   return (
-    <article className={styles.postCard}>
+    <article className={`${styles.postCard}${className ? ` ${className}` : ''}`}>
       <div className={styles.postHeading}>
         <h2>{post.title}</h2>
         <span className={post.status === 'Draft' ? styles.draftStatus : styles.postedStatus}>
@@ -231,13 +242,18 @@ function CreateMessageModal({ type, onClose, onSave }) {
 
   return (
     <div
-      className={styles.modalBackdrop}
+      className={`${styles.modalBackdrop} ${styles.messageModalBackdrop}`}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="message-modal-title">
+      <section
+        className={`${styles.modal} ${styles.messageModal}${isAnnouncement ? '' : ` ${styles.circularModal}`}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="message-modal-title"
+      >
         <div className={styles.modalHeader}>
           <h2 id="message-modal-title">Create {type}</h2>
           <button type="button" className={styles.closeModal} aria-label="Close dialog" onClick={onClose}>
@@ -261,7 +277,7 @@ function CreateMessageModal({ type, onClose, onSave }) {
                 </select>
               </label>
             )}
-            <label className={styles.field}>
+            <label className={`${styles.field}${isAnnouncement ? '' : ` ${styles.circularAudienceField}`}`}>
               Audience*
               <select name="audience" value={form.audience} onChange={updateField} required>
                 <option value="" />
@@ -272,7 +288,7 @@ function CreateMessageModal({ type, onClose, onSave }) {
                 <option>Senior Section</option>
               </select>
             </label>
-            <label className={styles.field}>
+            <label className={`${styles.field}${isAnnouncement ? '' : ` ${styles.circularDateField}`}`}>
               Date*
               <span className={styles.dateInput}>
                 <input type="date" name="date" value={form.date} onChange={updateField} required />
@@ -352,9 +368,9 @@ function Messages() {
     setModalOpen(false);
   };
 
-  const postDraft = (draft) => {
+  const postDraft = (draft, type = draft.type) => {
     setDrafts((current) => current.filter((item) => item.id !== draft.id));
-    setPosts((current) => [{ ...draft, status: 'Posted', date: draft.date || 'Today' }, ...current]);
+    setPosts((current) => [{ ...draft, type, status: 'Posted', date: draft.date || 'Today' }, ...current]);
   };
 
   const createButtonLabel = activeTab === 'Announcement' ? 'Create Announcements' : `Create ${activeTab}`;
@@ -389,7 +405,7 @@ function Messages() {
         </section>
       ) : (
         <>
-          <div className={styles.messageToolbar}>
+          <div className={`${styles.messageToolbar}${activeTab === 'Circular' ? ` ${styles.circularMessageToolbar}` : ''}`}>
             <button type="button" className={styles.limeButton} onClick={() => setModalOpen(true)}>
               {createButtonLabel} <CirclePlus size={15} aria-hidden="true" />
             </button>
@@ -425,12 +441,18 @@ function Messages() {
               )}
             </div>
           </div>
-          <div className={styles.messageGrid}>
+          <div className={`${styles.messageGrid}${activeTab === 'Circular' ? ` ${styles.circularMessageGrid}` : ''}`}>
             <section className={styles.postList} aria-label={`${activeTab} messages`}>
               {visiblePosts.map((post) => <MessageCard key={post.id} post={post} />)}
+              {activeTab === 'Circular' && (
+                <MessageCard post={tabletCircularPost} className={styles.tabletOnlyPost} />
+              )}
             </section>
-            <aside className={styles.draftPanel} aria-label={`Drafted ${activeTab}s`}>
-              <h2>Drafted {activeTab}s</h2>
+            <aside
+              className={`${styles.draftPanel}${activeTab === 'Circular' ? ` ${styles.circularDraftPanel}` : ''}`}
+              aria-label={`Drafted ${activeTab}s`}
+            >
+              <h2>{activeTab === 'Circular' ? 'Drafted Circular' : `Drafted ${activeTab}s`}</h2>
               {visibleDrafts.length === 0 ? (
                 <p className={styles.noDrafts}>No drafts yet.</p>
               ) : visibleDrafts.map((draft) => (
@@ -443,6 +465,22 @@ function Messages() {
                 </article>
               ))}
             </aside>
+            {activeTab === 'Circular' && (
+              <aside className={styles.mobileDraftPanel} aria-label="Drafted Circular">
+                <h2>Drafted Circular</h2>
+                {drafts.filter((draft) => draft.type === 'Announcement').length === 0 ? (
+                  <p className={styles.noDrafts}>No drafts yet.</p>
+                ) : drafts.filter((draft) => draft.type === 'Announcement').map((draft) => (
+                  <article className={styles.draftCard} key={`mobile-${draft.id}`}>
+                    <h3>{draft.title}</h3>
+                    <p>{draft.description}</p>
+                    <button type="button" className={styles.limeButton} onClick={() => postDraft(draft, 'Circular')}>
+                      Post
+                    </button>
+                  </article>
+                ))}
+              </aside>
+            )}
           </div>
         </>
       )}

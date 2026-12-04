@@ -46,13 +46,18 @@ function MeetingDialog({ onClose, onSchedule }) {
 
   return (
     <div
-      className={styles.dialogBackdrop}
+      className={`${styles.dialogBackdrop} ${styles.meetingModalBackdrop}`}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section className={styles.meetingDialog} role="dialog" aria-modal="true" aria-labelledby="meeting-title">
+      <section
+        className={`${styles.meetingDialog} ${styles.meetingFormDialog}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="meeting-title"
+      >
         <div className={styles.dialogHeading}>
           <h2 id="meeting-title">Schedule a meeting</h2>
           <button type="button" aria-label="Close meeting form" onClick={onClose}><X size={19} /></button>

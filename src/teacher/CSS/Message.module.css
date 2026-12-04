@@ -144,6 +144,10 @@
   box-shadow: 0 1px 2px rgb(20 25 40 / 3%);
 }
 
+.tabletOnlyPost {
+  display: none;
+}
+
 .postHeading {
   display: flex;
   align-items: center;
@@ -324,6 +328,10 @@
   border: 1px solid #edf0eb;
   border-radius: 9px;
   background: #fff;
+}
+
+.mobileDraftPanel {
+  display: none;
 }
 
 .draftPanel > h2 {
@@ -598,6 +606,146 @@
   }
 }
 
+@media (min-width: 521px) and (max-width: 1024px) {
+  .messagePage {
+    padding-right: 10px;
+    padding-left: 10px;
+    background: #f8f8f8;
+  }
+
+  .tabBar {
+    min-height: 44px;
+    padding: 4px;
+    border-radius: 22px;
+    box-sizing: border-box;
+  }
+
+  .tabBar button {
+    min-height: 36px;
+    border-radius: 18px;
+  }
+
+  .circularMessageToolbar {
+    display: none;
+  }
+
+  .circularMessageGrid {
+    grid-template-columns: minmax(0, 1fr) 232px;
+    grid-template-areas: "posts drafts";
+    margin-top: 10px;
+  }
+
+  .circularMessageGrid .postCard {
+    display: flex;
+    height: 418px;
+    flex-direction: column;
+    padding: 20px 15px 16px;
+    box-sizing: border-box;
+  }
+
+  .circularMessageGrid .tabletOnlyPost {
+    display: flex;
+  }
+
+  .circularMessageGrid .postHeading h2 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .circularMessageGrid .postedStatus,
+  .circularMessageGrid .draftStatus {
+    font-size: 14px;
+  }
+
+  .circularMessageGrid .postMeta {
+    gap: 7px 12px;
+    margin: 12px 0 14px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .circularMessageGrid .postMeta svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .circularMessageGrid .postDescription {
+    margin: 8px 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .circularMessageGrid .attachmentPreview {
+    height: 178px;
+    min-height: 178px;
+    flex: 0 0 178px;
+    background: #e8fcf0;
+    font-size: 14px;
+  }
+
+  .circularMessageGrid .postReactions {
+    gap: 12px;
+    margin-top: auto;
+  }
+
+  .circularMessageGrid .postReactions button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .circularMessageGrid .postReactions button svg,
+  .circularMessageGrid .reactionCount {
+    display: none;
+  }
+
+  .circularMessageGrid .circularDraftPanel {
+    display: flex;
+    height: 832px;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    box-sizing: border-box;
+  }
+
+  .circularMessageGrid .circularDraftPanel > h2 {
+    flex: 0 0 24px;
+    margin: 0 0 8px;
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .circularMessageGrid .circularDraftPanel .draftCard {
+    display: flex;
+    height: 183px;
+    flex: 0 0 183px;
+    flex-direction: column;
+    padding: 16px 8px 10px;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background: #e8fcf0;
+  }
+
+  .circularMessageGrid .circularDraftPanel .draftCard h3 {
+    font-size: 14px;
+    line-height: 17px;
+  }
+
+  .circularMessageGrid .circularDraftPanel .draftCard p {
+    margin: 9px 0;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .circularMessageGrid .circularDraftPanel .draftCard .limeButton {
+    min-height: 35px;
+    margin-top: auto;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .messagePage {
     padding-right: 8px;
@@ -620,6 +768,62 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .draftPanel.circularDraftPanel {
+    display: none;
+  }
+
+  .mobileDraftPanel {
+    display: grid;
+    grid-area: drafts;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #edf0eb;
+    border-radius: 9px;
+    background: #fff;
+  }
+
+  .draftPanel:not(.circularDraftPanel) {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .mobileDraftPanel > h2,
+  .draftPanel:not(.circularDraftPanel) > h2 {
+    margin: 2px 0 4px;
+    color: #202733;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .mobileDraftPanel .draftCard,
+  .draftPanel:not(.circularDraftPanel) .draftCard {
+    padding: 10px;
+    border-radius: 9px;
+  }
+
+  .mobileDraftPanel .draftCard h3,
+  .draftPanel:not(.circularDraftPanel) .draftCard h3 {
+    font-size: 16px;
+  }
+
+  .mobileDraftPanel .draftCard p,
+  .draftPanel:not(.circularDraftPanel) .draftCard p {
+    display: block;
+    overflow: visible;
+    margin: 8px 0 10px;
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-line-clamp: unset;
+  }
+
+  .mobileDraftPanel .draftCard .limeButton,
+  .draftPanel:not(.circularDraftPanel) .draftCard .limeButton {
+    min-height: 42px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
   .fieldGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 11px;
@@ -633,6 +837,86 @@
   .modal {
     max-height: calc(100vh - 24px);
     padding: 14px;
+  }
+
+  .messageModalBackdrop {
+    padding: 12px 24px;
+  }
+
+  .messageModal {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 14px;
+  }
+
+  .messageModal .modalHeader {
+    margin-bottom: 12px;
+  }
+
+  .messageModal .modalHeader h2 {
+    font-size: 18px;
+  }
+
+  .messageModal .field {
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .messageModal .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .circularModal .circularDateField {
+    order: 1;
+  }
+
+  .circularModal .circularAudienceField {
+    order: 2;
+  }
+
+  .messageModal .fullField {
+    margin-top: 12px;
+  }
+
+  .messageModal .field input,
+  .messageModal .field select,
+  .messageModal .field textarea {
+    min-height: 48px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 14px;
+  }
+
+  .messageModal .field textarea {
+    min-height: 106px;
+  }
+
+  .messageModal .dateInput svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .messageModal .attachmentButton {
+    min-height: 34px;
+    margin-top: 8px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .messageModal .modalActions {
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .messageModal .modalActions button {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 
