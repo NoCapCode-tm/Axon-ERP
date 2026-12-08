@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from '../../App';
 import TeacherAttendance from '../pages/Attendance';
+import Messages from '../pages/Messages';
 import TeacherChat from './TeacherChat';
 
 jest.mock('react-router', () => {
@@ -139,10 +140,53 @@ test('Messages opens the Teacher communication screen and its tabs', () => {
   expect(screen.getByRole('heading', { name: 'Drafted Announcements' })).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole('tab', { name: 'Circular' }));
-  expect(screen.getByRole('heading', { name: 'Holiday Circular' })).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { name: 'Holiday Circular' })).toHaveLength(2);
 
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
   expect(screen.getByRole('region', { name: 'SETU messaging' })).toBeInTheDocument();
+});
+
+test('Circular view includes the two reference posts and four drafted cards', () => {
+  render(<Messages />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Circular' }));
+
+  const draftedCircular = screen.getByLabelText('Drafted Circular');
+  expect(within(draftedCircular).getAllByRole('article')).toHaveLength(4);
+  const circularMessages = screen.getByRole('region', { name: 'Circular messages' });
+  expect(within(circularMessages).getAllByRole('article')).toHaveLength(2);
+  expect(within(circularMessages).getAllByRole('heading', { name: 'Holiday Circular' })).toHaveLength(2);
+});
+
+test('mobile Announcements shows four cards under Drafted Announcements', () => {
+  render(<Messages />);
+
+  const draftedAnnouncements = screen.getByLabelText('Drafted Announcements');
+  expect(within(draftedAnnouncements).getByRole('heading', { name: 'Drafted Announcements' }))
+    .toBeInTheDocument();
+  expect(within(draftedAnnouncements).getAllByRole('article')).toHaveLength(4);
+});
+
+test('Create Circular opens the circular-specific form', () => {
+  render(<Messages />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Circular' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Create Circular' }));
+
+  const form = screen.getByRole('dialog', { name: 'Create Circular' });
+  expect(within(form).getByLabelText('Title*')).toBeRequired();
+  expect(within(form).getByLabelText('Date*')).toBeRequired();
+  expect(within(form).getByLabelText('Audience*')).toBeRequired();
+});
+
+test('Create Announcement uses the mobile message form layout', () => {
+  render(<Messages />);
+  fireEvent.click(screen.getByRole('button', { name: 'Create Announcements' }));
+
+  const form = screen.getByRole('dialog', { name: 'Create Announcement' });
+  expect(within(form).getByLabelText('Title*')).toBeRequired();
+  expect(within(form).getByLabelText('Sent by*')).toBeRequired();
+  expect(within(form).getByLabelText('Audience*')).toBeRequired();
+  expect(within(form).getByLabelText('Date*')).toBeRequired();
+  expect(within(form).getByLabelText('Channel*')).toBeRequired();
 });
 
 test('SETU opens with 14 Mrs. Aishwarya conversations and one selected by default', () => {
@@ -159,6 +203,26 @@ test('SETU opens with 14 Mrs. Aishwarya conversations and one selected by defaul
   )).toBeInTheDocument();
   expect(within(conversation).getByText('Okay')).toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Type your message' })).toBeInTheDocument();
+});
+
+test('Schedule a meeting opens a functional meeting form', () => {
+  render(<TeacherChat />);
+  fireEvent.click(screen.getByRole('button', { name: 'Schedule a meeting' }));
+
+  const form = screen.getByRole('dialog', { name: 'Schedule a meeting' });
+  fireEvent.change(within(form).getByLabelText('Meeting title'), {
+    target: { value: 'Parent conference' },
+  });
+  fireEvent.change(within(form).getByLabelText('Date'), {
+    target: { value: '2026-12-10' },
+  });
+  fireEvent.change(within(form).getByLabelText('Time'), {
+    target: { value: '10:30' },
+  });
+  fireEvent.click(within(form).getByRole('button', { name: 'Schedule' }));
+
+  expect(screen.getByRole('status')).toHaveTextContent('Parent conference scheduled for');
+  expect(screen.queryByRole('dialog', { name: 'Schedule a meeting' })).not.toBeInTheDocument();
 });
 
 test('mobile SETU opens with all 14 Mrs. Aishwarya conversations listed', () => {
