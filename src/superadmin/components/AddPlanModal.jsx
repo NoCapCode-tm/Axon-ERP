@@ -1,22 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckSquare, Banknote, Archive, CalendarDays, Shield, PhoneCall, FileText, Sparkles, GitBranch, Bus, Monitor, IdCard } from 'lucide-react';
 import Modal, { ModalForm, ModalFooter, Field, FormRow } from './Modal';
 import styles from '../CSS/AddPlanModal.module.css';
+import axios from "axios"
+import {toast} from "react-toastify"
 
-const FEATURES = [
-  { id: 'attendance', label: 'Attendance Module', icon: CheckSquare },
-  { id: 'fees', label: 'Fee Management', icon: Banknote },
-  { id: 'material', label: 'Material Management', icon: Archive },
-  { id: 'timetable', label: 'Timetable Builder', icon: CalendarDays },
-  { id: 'badge', label: 'Badge Color', icon: Shield },
-  { id: 'sms', label: 'SMS Notification', icon: PhoneCall },
-  { id: 'reports', label: 'Custom Reports', icon: FileText },
-  { id: 'ai-grades', label: 'AI Grade Predictions', icon: Sparkles },
-  { id: 'multi-branch', label: 'Multi Branch Support', icon: GitBranch },
-  { id: 'transport', label: 'Transport Tracking', icon: Bus },
-  { id: 'exams', label: 'Exam & Results Portal', icon: Monitor },
-  { id: 'hr', label: 'HR & Payroll', icon: IdCard },
-];
+// const FEATURES = [
+//   { id: 'attendance', label: 'Attendance Module', icon: CheckSquare },
+//   { id: 'fees', label: 'Fee Management', icon: Banknote },
+//   { id: 'material', label: 'Material Management', icon: Archive },
+//   { id: 'timetable', label: 'Timetable Builder', icon: CalendarDays },
+//   { id: 'badge', label: 'Badge Color', icon: Shield },
+//   { id: 'sms', label: 'SMS Notification', icon: PhoneCall },
+//   { id: 'reports', label: 'Custom Reports', icon: FileText },
+//   { id: 'ai-grades', label: 'AI Grade Predictions', icon: Sparkles },
+//   { id: 'multi-branch', label: 'Multi Branch Support', icon: GitBranch },
+//   { id: 'transport', label: 'Transport Tracking', icon: Bus },
+//   { id: 'exams', label: 'Exam & Results Portal', icon: Monitor },
+//   { id: 'hr', label: 'HR & Payroll', icon: IdCard },
+// ];
+
+
 
 const EMPTY = { name: '', price: '', maxUsers: '', description: '' };
 
@@ -37,7 +41,32 @@ function validate(v, features) {
 function PlanForm({ onClose, onSubmit }) {
   const [values, setValues] = useState(EMPTY);
   const [features, setFeatures] = useState([]);
+  const [Features, setfeatures] = useState([]);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const fetchFeatures = async () => {
+        try {
+            const response = await axios.get(
+                "http://localhost:5000/api/v1/superadmin/getfeatures",
+                { withCredentials: true }
+            );
+
+            const formattedFeatures = response.data.message.map((f) => ({
+                id: f.feature_id,
+                label: f.feature_name,
+                description: f.description
+            }));
+
+            setfeatures(formattedFeatures);
+
+        } catch (error) {
+            console.error("Error fetching features:", error);
+        }
+    };
+
+    fetchFeatures();
+}, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,7 +79,7 @@ function PlanForm({ onClose, onSubmit }) {
     setErrors((er) => (er.features ? { ...er, features: undefined } : er));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
     const found = validate(values, features);
     setErrors(found);
@@ -63,6 +92,18 @@ function PlanForm({ onClose, onSubmit }) {
       e.currentTarget.elements[firstKey]?.focus();
       return;
     }
+
+    const plan = await axios.post(`http://localhost:5000/api/v1/superadmin/addplan`,{
+      price:values.price,
+      plan_name:values.name.trim(),
+      max_users:values.maxUsers,
+      description:values.description.trim(),
+      features
+    })
+    toast.success("Plan Added Successfully")
+    console.log(plan.data.message)
+    console.log(features)
+
     onSubmit?.({
       name: values.name.trim(),
       price: Number(values.price),
@@ -89,22 +130,22 @@ function PlanForm({ onClose, onSubmit }) {
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>Included Features<span aria-hidden="true">*</span></legend>
         <div className={styles.grid}>
-          {FEATURES.map(({ id, label, icon: Icon }) => {
-            const on = features.includes(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                data-feature
-                aria-pressed={on}
-                className={`${styles.feature} ${on ? styles.on : ''}`}
-                onClick={() => toggleFeature(id)}
-              >
-                <Icon size={20} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+         {Features.map(({ id, label }) => {
+    const on = features.includes(id);
+
+    return (
+        <button
+            key={id}
+            type="button"
+            data-feature
+            aria-pressed={on}
+            className={`${styles.feature} ${on ? styles.on : ''}`}
+            onClick={() => toggleFeature(id)}
+        >
+            <span>{label}</span>
+        </button>
+    );
+})}
         </div>
         {errors.features && <p className={styles.error} role="alert">{errors.features}</p>}
       </fieldset>
