@@ -6,6 +6,7 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
 
 import PageSkeleton from "./shared/components/PageSkeleton";
 import "./App.css";
@@ -137,6 +138,7 @@ const StudentStudyMaterial = React.lazy(
 
 function App() {
   return (
+    <>
     <Router>
       <Suspense fallback={<PageSkeleton />}>
         <Routes>
@@ -333,6 +335,16 @@ function App() {
         </Routes>
       </Suspense>
     </Router>
+    <ToastContainer
+        position="top-center" 
+        autoClose={2500}
+        hideProgressBar={true}       /* Removes the colored bar at the bottom */
+        closeButton={false}          /* Removes the 'X' icon */
+        theme="dark"
+        pauseOnHover={false}
+        limit={3}                    /* Prevents screen clutter */
+      />
+      </>
   );
 }
 

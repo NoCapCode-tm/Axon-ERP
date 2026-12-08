@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal, { ModalForm, ModalFooter, Field, FormRow, isEmail } from './Modal';
+import axios from 'axios';
 
 const PLANS = ['Basic', 'Pro', 'Elite', 'Advanced', 'Enterprise'];
 const EMPTY = { name: '', email: '', phone: '', address: '', adminName: '', adminEmail: '', plan: '', password: '' };
@@ -38,7 +39,7 @@ function SchoolForm({ onClose, onSubmit }) {
     setErrors((er) => (er[name] ? { ...er, [name]: undefined } : er));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async(e) => {
     e.preventDefault();
     const found = validate(values);
     setErrors(found);
@@ -47,6 +48,9 @@ function SchoolForm({ onClose, onSubmit }) {
       e.currentTarget.elements[firstKey]?.focus();
       return;
     }
+    const school = await axios.post(`http://localhost:5000/api/v1/superadmin/addschool`,{
+      
+    })
     onSubmit?.({
       ...values,
       name: values.name.trim(),

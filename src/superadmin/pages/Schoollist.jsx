@@ -40,12 +40,11 @@ function getStatusClass(status, styles) {
   return styles.active;
 }
 
-// "Sunrise International School" -> "Sunrise Internat..."
+
 function truncateText(text, max) {
   return text.length > max ? `${text.slice(0, max).trimEnd()}...` : text;
 }
 
-// "rajan.mehta@sunrise.edu" -> "rajan.mehta@..."  (keeps everything before @)
 function truncateEmail(email, max) {
   const [local = "", domain] = email.split("@");
   if (domain === undefined) return truncateText(email, max);
@@ -57,7 +56,7 @@ function truncateEmail(email, max) {
 }
 
 
-// "12 Aug 2025" -> "12 Aug, 2025" (desktop table format)
+
 function formatTableDate(date) {
   return date.replace(/^(\d+\s\w+)\s/, "$1, ");
 }
