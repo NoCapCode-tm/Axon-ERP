@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ResponsiveContainer, BarChart, Bar, Cell, XAxis, YAxis, Tooltip, AreaChart, Area } from 'recharts';
 import { Landmark, CheckSquare, Bell, ChevronDown } from 'lucide-react';
@@ -7,6 +7,8 @@ import Topbar from '../components/Topbar';
 import styles from '../CSS/Dashboard.module.css';
 import AddSchoolModal from '../components/AddSchoolModal';
 import AddPlanModal from '../components/AddPlanModal';
+import axios from 'axios';
+import { toast } from 'react-toastify';
 
 //dummy data
 const quickActions = [
@@ -16,12 +18,7 @@ const quickActions = [
   { id: 'view-reports', label: 'View Reports'},
 ];
 
-const stats = [
-  { id: 'schools', label: 'Total Schools', value: '142', hint: '8% active.' },
-  { id: 'subs', label: 'Active Subscription', value: '142', hint: '8% active.' },
-  { id: 'revenue', label: 'Monthly Revenue', value: '5L', hint: '8% active.' },
-  { id: 'users', label: 'Total Users', value: '4532', hint: '8% active.' },
-];
+
 
 const years = ['2024-2025', '2025-2026'];
 
@@ -159,6 +156,33 @@ export default function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [modal, setModal]= useState(null);
   const closeModal = () => setModal(null);
+  const[school,setSchool]=useState([])
+
+   useEffect(() => {
+    const fetchSchools = async () => {
+        try {
+            const response = await axios.get(
+                "http://localhost:5000/api/v1/superadmin/getschools",
+                { withCredentials: true }
+            );
+
+            setSchool(response.data.message);
+
+        } catch (error) {
+            console.error("Failed to fetch plans:", error);
+            toast.error("Failed to fetch plans");
+        }
+    };
+
+    fetchSchools();
+}, []);
+
+const stats = [
+  { id: 'schools', label: 'Total Schools', value:school.length, hint: '8% active.' },
+  { id: 'subs', label: 'Active Subscription', value: '142', hint: '8% active.' },
+  { id: 'revenue', label: 'Monthly Revenue', value: '5L', hint: '8% active.' },
+  { id: 'users', label: 'Total Users', value: '4532', hint: '8% active.' },
+];
 
   const planHighlight = planRevenue.reduce((best, d, i, arr) => (d.value > arr[best].value ? i : best), 0);
 

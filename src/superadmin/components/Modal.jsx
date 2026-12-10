@@ -165,10 +165,10 @@ export function Field({
               {placeholder}
             </option>
             {options.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
+    <option key={o.value} value={o.value}>
+        {o.label}
+    </option>
+))}
           </select>
           <ChevronDown
             size={20}

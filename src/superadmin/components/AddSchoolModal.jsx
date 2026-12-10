@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Modal, { ModalForm, ModalFooter, Field, FormRow, isEmail } from './Modal';
 import axios from 'axios';
+import {toast} from "react-toastify"
 
-const PLANS = ['Basic', 'Pro', 'Elite', 'Advanced', 'Enterprise'];
-const EMPTY = { name: '', email: '', phone: '', address: '', adminName: '', adminEmail: '', plan: '', password: '' };
+// const PLANS = ['Basic', 'Pro', 'Elite', 'Advanced', 'Enterprise'];
+const EMPTY = { name: '',branchname:'', email: '', phone: '', address: '', adminName: '', adminEmail: '', plan: '', password: '' };
 
 // Keys are added in the same order as the fields on screen, so the first error is the top-most one.
 function validate(v) {
@@ -32,6 +33,31 @@ function validate(v) {
 function SchoolForm({ onClose, onSubmit }) {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
+  const [Plans, setPlans] = useState([]);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+        try {
+            const response = await axios.get(
+                "http://localhost:5000/api/v1/superadmin/getplans",
+                { withCredentials: true }
+            );
+
+            const formattedPlans = response.data.message.map((plan) => ({
+                value: plan.plan_name,
+                label: plan.plan_name
+            }));
+
+            setPlans(formattedPlans);
+
+        } catch (error) {
+            console.error("Failed to fetch plans:", error);
+            toast.error("Failed to fetch plans");
+        }
+    };
+
+    fetchPlans();
+}, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,17 +75,29 @@ function SchoolForm({ onClose, onSubmit }) {
       return;
     }
     const school = await axios.post(`http://localhost:5000/api/v1/superadmin/addschool`,{
-      
-    })
+      name:values.name.trim(),
+      branchname:values.branchname,
+      email:values.email.trim(),
+      phone:values.phone.trim(),
+      address:values.address.trim(),
+      admin_name:values.adminName.trim(),
+      admin_email:values.adminEmail.trim(),
+      school_plan:values.plan.trim(),
+      school_password:values.password.trim(),
+      status:"Active"
+    },{withCredentials:true})
+    toast.success("School Added Successfully")
     onSubmit?.({
       ...values,
       name: values.name.trim(),
+      branchname:values.branchname.trim(),
       email: values.email.trim(),
       phone: values.phone.trim(),
       address: values.address.trim(),
       adminName: values.adminName.trim(),
       adminEmail: values.adminEmail.trim(),
     });
+
     onClose();
   };
 
@@ -68,6 +106,7 @@ function SchoolForm({ onClose, onSubmit }) {
   return (
     <ModalForm onSubmit={handleSubmit}>
       <Field label="School Name" required placeholder="Enter School Name" autoComplete="off" {...bind('name')} />
+      <Field label="Branch Name" required placeholder="Enter Branch Name" autoComplete="off" {...bind('branchname')} />
       <Field label="Email" required type="email" placeholder="Enter school's email address" {...bind('email')} />
       <Field label="Phone" required type="tel" placeholder="Enter school's phone number" {...bind('phone')} />
       <Field label="Address" required placeholder="Enter school's address" autoComplete="off" {...bind('address')} />
@@ -78,7 +117,7 @@ function SchoolForm({ onClose, onSubmit }) {
       </FormRow>
 
       <FormRow>
-        <Field label="Plan Selection" required as="select" options={PLANS} placeholder="Select a plan" {...bind('plan')} />
+        <Field label="Plan Selection" required as="select" options={Plans} placeholder="Select a plan" {...bind('plan')} />
         <Field label="Password (min. 8)" required type="password" placeholder="Enter password" autoComplete="new-password" {...bind('password')} />
       </FormRow>
 

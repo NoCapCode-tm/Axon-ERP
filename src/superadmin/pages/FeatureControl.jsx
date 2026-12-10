@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from 'react';
 import { Search, SquarePen, Check, CirclePlus } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
@@ -5,191 +6,565 @@ import Topbar from '../components/Topbar';
 import styles from '../CSS/FeatureControl.module.css';
 import AddFeatureModal from '../components/AddFeatureModal';
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
-// dummy data. Order of `plans` is: Basic, Pro, Elite, Adv, Ent
-const plans = [
-  { id: 'basic', label: 'Basic' },
-  { id: 'pro', label: 'Pro' },
-  { id: 'elite', label: 'Elite' },
-  { id: 'adv', label: 'Adv' },
-  { id: 'ent', label: 'Ent' },
-];
+const API_URL = "http://localhost:5000/api/v1/superadmin";
 
-// const initialFeatures = [
-//   { id: 'attendance', name: 'Attendance Module', desc: 'Daily attendance tracking for students and staff', on: [1, 1, 1, 1, 1] },
-//   { id: 'fees', name: 'Fee Management', desc: 'Online fee collections, receipts and reminders', on: [1, 1, 1, 1, 1] },
-//   { id: 'timetable', name: 'Timetable Builder', desc: 'Drag and drop timetable scheduling tool', on: [1, 1, 1, 1, 1] },
-//   { id: 'reports', name: 'Custom Report', desc: 'Build and export custom analytics reports', on: [0, 0, 1, 1, 1] },
-//   { id: 'ai-grade', name: 'AI Grade Prediction', desc: 'ML based early warning for at risk students', on: [0, 0, 0, 1, 1] },
-//   { id: 'multi-branch', name: 'Multi Branch Support', desc: 'Manage multiple campuses under one account', on: [0, 0, 0, 1, 1] },
-//   { id: 'sms', name: 'SMS Notifications', desc: 'Automated SMS alerts for parents and staff', on: [0, 1, 1, 1, 1] },
-//   { id: 'material', name: 'Material Management', desc: 'Book catalogue, issue/return and fine tracking', on: [1, 1, 1, 1, 1] },
-//   { id: 'transport', name: 'Transport Tracking', desc: 'GPS based live bus tracking for parents', on: [0, 0, 0, 1, 1] },
-//   { id: 'exam', name: 'Exam & Result Portal', desc: 'Online exams, grading and result publishing', on: [0, 1, 1, 1, 1] },
-//   { id: 'hr', name: 'HR & Payroll', desc: 'Staff salary, leaves and appraisal management', on: [0, 0, 1, 1, 1] },
-// ];
 
-// one dot in the matrix. Plain dot normally, a toggle button while the row is being edited.
-function PlanDot({ on, editing, label, onToggle }) {
-  const cls = `${styles.dot} ${on ? styles.dotOn : styles.dotOff}`;
-  if (!editing) {
-    return <span className={cls} role="img" aria-label={`${label}: ${on ? 'included' : 'not included'}`} />;
-  }
-  return (
-    <button
-      type="button"
-      className={`${cls} ${styles.dotBtn}`}
-      aria-pressed={on}
-      aria-label={label}
-      onClick={onToggle}
-    />
-  );
+// Get array from API response
+function getArrayData(response) {
+
+    if (Array.isArray(response.data?.data)) {
+        return response.data.data;
+    }
+
+    if (Array.isArray(response.data?.message)) {
+        return response.data.message;
+    }
+
+    return [];
 }
 
+
+// One dot in the plan matrix
+function PlanDot({ on, editing, label, onToggle }) {
+
+    const cls = `${styles.dot} ${on ? styles.dotOn : styles.dotOff}`;
+
+    if (!editing) {
+        return (
+            <span
+                className={cls}
+                role="img"
+                aria-label={`${label}: ${on ? 'included' : 'not included'}`}
+            />
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            className={`${cls} ${styles.dotBtn}`}
+            aria-pressed={on}
+            aria-label={label}
+            onClick={onToggle}
+        />
+    );
+}
+
+
 export default function FeatureControl() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [features, setFeatures] = useState([]);
-  const [query, setQuery] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [AddFeatureOpen,setAddFeatureOpen]=useState(false)
 
-  useEffect(()=>{
-    (async()=>{
-      const features = await axios.get(`http://localhost:5000/api/v1/superadmin/getfeatures`,{withCredentials:true})
-       const formattedFeatures = features.data.message.map((f) => ({
-                ...f,
-                on: [0, 0, 0, 0, 0]
-            }));
+    const [menuOpen, setMenuOpen] = useState(false);
 
-            setFeatures(formattedFeatures);
+    const [features, setFeatures] = useState([]);
 
-      console.log(features.data.message)
-    })()
-  },[])
+    const [plans, setPlans] = useState([]);
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return features;
-    return features.filter((f) => f.feature_name.toLowerCase().includes(q) || f.description.toLowerCase().includes(q));
-  }, [features, query]);
+    const [query, setQuery] = useState('');
 
-  const togglePlan = (featureId, index) =>
-    setFeatures((list) =>
-      list.map((f) =>
-        f.id === featureId ? { ...f, on: f.on.map((v, i) => (i === index ? (v ? 0 : 1) : v)) } : f
-      )
+    const [editingId, setEditingId] = useState(null);
+
+    const [selectedPlanIds, setSelectedPlanIds] = useState([]);
+
+    const [loading, setLoading] = useState(false);
+
+    const [saving, setSaving] = useState(false);
+
+    const [AddFeatureOpen, setAddFeatureOpen] = useState(false);
+
+    const [refreshKey, setRefreshKey] = useState(0);
+
+
+    // Fetch plans and features
+    useEffect(() => {
+
+        const fetchData = async () => {
+
+            try {
+
+                setLoading(true);
+
+                const [featureResponse, planResponse] = await Promise.all([
+
+                    axios.get(
+                        `${API_URL}/getfeatures`,
+                        { withCredentials: true }
+                    ),
+
+                    axios.get(
+                        `${API_URL}/getplans`,
+                        { withCredentials: true }
+                    )
+
+                ]);
+
+
+                // Get feature records
+                const featureData = getArrayData(featureResponse);
+
+                // Get plan records
+                const planData = getArrayData(planResponse);
+
+
+                // Convert enabled plan IDs into strings
+                const formattedFeatures = featureData.map((feature) => ({
+
+                    ...feature,
+
+                    enabled_plan_ids: Array.isArray(feature.enabled_plan_ids)
+                        ? feature.enabled_plan_ids.map(String)
+                        : []
+
+                }));
+
+
+                setFeatures(formattedFeatures);
+
+                setPlans(planData);
+
+            } catch (error) {
+
+                console.error("Error fetching feature data:", error);
+
+                toast.error(
+                    error.response?.data?.data ||
+                    "Failed to fetch features and plans"
+                );
+
+            } finally {
+
+                setLoading(false);
+
+            }
+        };
+
+        fetchData();
+
+    }, [refreshKey]);
+
+
+    // Search features
+    const visible = useMemo(() => {
+
+        const q = query.trim().toLowerCase();
+
+        if (!q) {
+            return features;
+        }
+
+        return features.filter((f) =>
+
+            String(f.feature_name || "").toLowerCase().includes(q) ||
+
+            String(f.description || "").toLowerCase().includes(q)
+
+        );
+
+    }, [features, query]);
+
+
+    // Toggle a plan locally
+    const togglePlan = (planId) => {
+
+        setSelectedPlanIds((prev) => {
+
+            if (prev.includes(planId)) {
+
+                return prev.filter((id) => id !== planId);
+
+            }
+
+            return [...prev, planId];
+
+        });
+
+    };
+
+
+    // Edit or save feature
+    const handleAction = async (feature) => {
+
+        const featureId = String(feature.feature_id);
+
+
+        // Enter edit mode
+        if (editingId !== featureId) {
+
+            setEditingId(featureId);
+
+            setSelectedPlanIds(
+                feature.enabled_plan_ids.map(String)
+            );
+
+            return;
+        }
+
+
+        // Save changes to database
+        try {
+
+            setSaving(true);
+
+            const response = await axios.patch(
+
+                `${API_URL}/features/${featureId}/plans`,
+
+                {
+                    planIds: selectedPlanIds
+                },
+
+                {
+                    withCredentials: true
+                }
+
+            );
+
+
+            // Update feature in local state
+            setFeatures((prev) =>
+
+                prev.map((f) =>
+
+                    String(f.feature_id) === featureId
+
+                        ? {
+                            ...f,
+                            enabled_plan_ids: [...selectedPlanIds]
+                        }
+
+                        : f
+
+                )
+
+            );
+
+
+            setEditingId(null);
+
+            setSelectedPlanIds([]);
+
+            toast.success(
+                response.data?.message ||
+                "Feature plans updated successfully"
+            );
+
+        } catch (error) {
+
+            console.error("Error updating feature plans:", error);
+
+            toast.error(
+                error.response?.data?.message ||
+                "Failed to update feature plans"
+            );
+
+        } finally {
+
+            setSaving(false);
+
+        }
+
+    };
+
+
+    // Handle adding a new feature
+    const handleFeatureAdded = () => {
+
+        setAddFeatureOpen(false);
+
+        setRefreshKey((prev) => prev + 1);
+
+    };
+
+
+    return (
+
+        <div className={styles.shell}>
+
+            <Sidebar
+                open={menuOpen}
+                onClose={() => setMenuOpen(false)}
+            />
+
+
+            <main className={styles.page}>
+
+                <Topbar
+                    title="Feature Control"
+                    subtitle="Academic Year 2025 - 26"
+                    onMenuClick={() => setMenuOpen(true)}
+                />
+
+
+                <section className={styles.card}>
+
+                    {/* Header */}
+
+                    <header className={styles.cardHeader}>
+
+                        <h2 className={styles.cardTitle}>
+                            Feature Matrix
+                        </h2>
+
+
+                        {/* Search */}
+
+                        <label className={styles.search}>
+
+                            <span className={styles.srOnly}>
+                                Search features
+                            </span>
+
+                            <input
+                                type="search"
+                                placeholder="Search features"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                            />
+
+                            <Search size={26} aria-hidden="true" />
+
+                        </label>
+
+
+                        {/* Add Feature */}
+
+                        <button
+                            type="button"
+                            className={styles.addButton}
+                            onClick={() => setAddFeatureOpen(true)}
+                        >
+                            <span>Add features</span>
+                            <CirclePlus size={20} />
+                        </button>
+
+                    </header>
+
+
+                    {/* Feature Matrix */}
+
+                    <div className={styles.tableWrap}>
+
+                        <table className={styles.table}>
+
+                            <colgroup>
+
+                                <col className={styles.colFeature} />
+
+                                <col className={styles.colDesc} />
+
+                                {plans.map((p) => (
+
+                                    <col
+                                        key={p.plan_id}
+                                        className={styles.colPlan}
+                                    />
+
+                                ))}
+
+                                <col className={styles.colAction} />
+
+                            </colgroup>
+
+
+                            <thead>
+
+                                <tr>
+
+                                    <th scope="col">Feature</th>
+
+                                    <th scope="col">Description</th>
+
+                                    {plans.map((p) => (
+
+                                        <th key={p.plan_id} scope="col">
+                                            {p.plan_name}
+                                        </th>
+
+                                    ))}
+
+                                    <th scope="col">Action</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {loading ? (
+
+                                    <tr>
+                                        <td colSpan={plans.length + 3}>
+                                            Loading features...
+                                        </td>
+                                    </tr>
+
+                                ) : visible.length > 0 ? (
+
+                                    visible.map((f) => {
+
+                                        const featureId = String(f.feature_id);
+
+                                        const editing = editingId === featureId;
+
+                                        return (
+
+                                            <tr
+                                                key={featureId}
+                                                className={
+                                                    editing
+                                                        ? styles.editingRow
+                                                        : ''
+                                                }
+                                            >
+
+                                                <th
+                                                    scope="row"
+                                                    className={styles.featureName}
+                                                >
+                                                    {f.feature_name}
+                                                </th>
+
+
+                                                <td className={styles.desc}>
+                                                    {f.description}
+                                                </td>
+
+
+                                                {/* Plan Columns */}
+
+                                                {plans.map((p) => {
+
+                                                    const planId = String(p.plan_id);
+
+                                                    const enabled = editing
+
+                                                        ? selectedPlanIds.includes(planId)
+
+                                                        : f.enabled_plan_ids.includes(planId);
+
+
+                                                    return (
+
+                                                        <td key={planId}>
+
+                                                            <PlanDot
+
+                                                                on={enabled}
+
+                                                                editing={editing}
+
+                                                                label={`${f.feature_name} on ${p.plan_name}`}
+
+                                                                onToggle={() =>
+                                                                    togglePlan(planId)
+                                                                }
+
+                                                            />
+
+                                                        </td>
+
+                                                    );
+
+                                                })}
+
+
+                                                {/* Edit / Save */}
+
+                                                <td>
+
+                                                    <button
+
+                                                        type="button"
+
+                                                        className={styles.editBtn}
+
+                                                        disabled={saving}
+
+                                                        onClick={() => handleAction(f)}
+
+                                                        aria-label={`${editing ? 'Save' : 'Edit'} ${f.feature_name}`}
+
+                                                    >
+
+                                                        {editing
+
+                                                            ? <Check size={18} aria-hidden="true" />
+
+                                                            : <SquarePen size={18} aria-hidden="true" />
+
+                                                        }
+
+                                                        <span className={styles.editText}>
+
+                                                            {saving && editing
+                                                                ? 'Saving...'
+                                                                : editing
+                                                                    ? 'Save'
+                                                                    : 'Edit'}
+
+                                                        </span>
+
+                                                    </button>
+
+                                                </td>
+
+                                            </tr>
+
+                                        );
+
+                                    })
+
+                                ) : (
+
+                                    <tr>
+
+                                        <td
+                                            colSpan={plans.length + 3}
+                                            className={styles.empty}
+                                        >
+                                            No features found.
+                                        </td>
+
+                                    </tr>
+
+                                )}
+
+                            </tbody>
+
+                        </table>
+
+
+                        {query && visible.length === 0 && !loading && (
+
+                            <p className={styles.empty}>
+                                No features match "{query}".
+                            </p>
+
+                        )}
+
+                    </div>
+
+                </section>
+
+            </main>
+
+
+            {/* Add Feature Modal */}
+
+            <AddFeatureModal
+
+                open={AddFeatureOpen}
+
+                onClose={() => setAddFeatureOpen(false)}
+
+                onSubmit={handleFeatureAdded}
+
+            />
+
+        </div>
+
     );
 
-  const handleAction = (id) => {
-    if (editingId === id) {
-      // TODO: send features to the API here
-      console.log('save feature', features.find((f) => f.id === id));
-      setEditingId(null);
-    } else {
-      setEditingId(id);
-    }
-  };
-
-  
-
-  return (
-    <div className={styles.shell}>
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
-
-      <main className={styles.page}>
-        <Topbar
-          title="Feature Control"
-          subtitle="Academic Year 2025 - 26"
-          onMenuClick={() => setMenuOpen(true)}
-        />
-
-        <section className={styles.card}>
-          <header className={styles.cardHeader}>
-            <h2 className={styles.cardTitle}>Feature Matrix</h2>
-            <label className={styles.search}>
-              <span className={styles.srOnly}>Search features</span>
-              <input
-                type="search"
-                placeholder="Search features"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <Search size={26} aria-hidden="true" />
-            </label>
-            <button
-                type="button"
-                className={styles.addButton}
-                onClick={() => setAddFeatureOpen(true)}
-              >
-                <span>Add features</span>
-                <CirclePlus size={20} />
-              </button>
-          </header>
-
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <colgroup>
-                <col className={styles.colFeature} />
-                <col className={styles.colDesc} />
-                {plans.map((p) => <col key={p.id} className={styles.colPlan} />)}
-                <col className={styles.colAction} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">Feature</th>
-                  <th scope="col">Description</th>
-                  {plans.map((p) => <th key={p.id} scope="col">{p.label}</th>)}
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((f) => {
-                  const editing = editingId === f.id;
-                  return (
-                    <tr key={f.feature_id} className={editing ? styles.editingRow : ''}>
-                      <th scope="row" className={styles.featureName}>{f.feature_name}</th>
-                      <td className={styles.desc}>{f.description}</td>
-                      {plans.map((p, i) => (
-                        <td key={p.id}>
-                          <PlanDot
-                            on={Boolean(f.on[i])}
-                            editing={editing}
-                            label={`${f.name} on ${p.label}`}
-                            onToggle={() => togglePlan(f.id, i)}
-                          />
-                        </td>
-                      ))}
-                      <td>
-                        <button
-                          type="button"
-                          className={styles.editBtn}
-                          onClick={() => handleAction(f.id)}
-                          aria-label={`${editing ? 'Save' : 'Edit'} ${f.name}`}
-                        >
-                          {editing ? <Check size={18} aria-hidden="true" /> : <SquarePen size={18} aria-hidden="true" />}
-                          <span className={styles.editText}>{editing ? 'Save' : 'Edit'}</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-
-            {visible.length === 0 && (
-              <p className={styles.empty}>No features match "{query}". Try a different word.</p>
-            )}
-          </div>
-        </section>
-      </main>
-      <AddFeatureModal
-              open={AddFeatureOpen}
-              onClose={() => setAddFeatureOpen(false)}
-              onSubmit={(feature) => {
-                console.log("new school", feature);
-                setAddFeatureOpen(false);
-              }}
-            />
-    </div>
-  );
 }
