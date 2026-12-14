@@ -144,10 +144,6 @@
   box-shadow: 0 1px 2px rgb(20 25 40 / 3%);
 }
 
-.tabletOnlyPost {
-  display: none;
-}
-
 .postHeading {
   display: flex;
   align-items: center;
@@ -386,6 +382,48 @@
   border-radius: 9px;
   background: #fff;
   text-align: center;
+}
+
+.announcementEmptyPage {
+  background: #fff;
+}
+
+.emptyMessage.announcementEmpty {
+  min-height: calc(100vh - 110px);
+  border-radius: 0;
+}
+
+.announcementEmpty .emptyMessageIcon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 10px;
+}
+
+.announcementEmpty h2 {
+  color: #4b5563;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.announcementEmpty p {
+  max-width: 582px;
+  margin: 4px 0 20px;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.announcementEmpty .limeButton {
+  min-height: 36px;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.announcementEmpty .limeButton svg {
+  width: 16px;
+  height: 16px;
 }
 
 .emptyMessageIcon {
@@ -641,10 +679,6 @@
     flex-direction: column;
     padding: 20px 15px 16px;
     box-sizing: border-box;
-  }
-
-  .circularMessageGrid .tabletOnlyPost {
-    display: flex;
   }
 
   .circularMessageGrid .postHeading h2 {

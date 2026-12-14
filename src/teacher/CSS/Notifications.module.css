@@ -19,17 +19,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 29px;
-  padding: 0 9px;
   border: 0;
-  border-radius: 4px;
   color: #202733;
   background: #E5F588;
   font: inherit;
-  font-size: 10px;
+  white-space: nowrap;
 }
 
 .markAllButton {
+  min-height: 29px;
+  padding: 0 9px;
+  border-radius: 4px;
+  font-size: 10px;
   cursor: pointer;
 }
 
@@ -37,25 +38,68 @@
   background: #E5F588;
 }
 
-.filter {
-  gap: 5px;
-  padding-right: 6px;
+.filterControl {
+  position: relative;
 }
 
-.filter select {
-  width: 42px;
-  appearance: none;
+.filter {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
   border: 0;
-  outline: 0;
-  color: inherit;
-  background: transparent;
+  border-radius: 7px;
+  color: #202733;
+  background: #E5F588;
   font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter:hover {
+  background: #d9ed70;
+}
+
+.filter:focus-visible {
+  outline: 2px solid #b9d9cc;
+  outline-offset: 1px;
+}
+
+.filterMenu {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  min-width: 145px;
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid #e6e9e3;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgb(24 32 20 / 12%);
+}
+
+.filterMenu button {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 5px;
+  color: #3a4046;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
   cursor: pointer;
 }
 
-.filter:focus-within {
-  outline: 2px solid #b9d9cc;
-  outline-offset: 1px;
+.filterMenu button:hover,
+.filterMenu button[aria-selected='true'] {
+  background: #e5f588;
 }
 
 .notificationList {
@@ -162,20 +206,16 @@
   margin: 0;
 }
 
-.visuallyHidden {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 @media (max-width: 480px) {
   .notificationPage {
     padding-right: 8px;
     padding-left: 8px;
+  }
+
+  .filter {
+    min-height: 50px;
+    padding: 0 13px;
+    border-radius: 7px;
   }
 
   .notificationButton {

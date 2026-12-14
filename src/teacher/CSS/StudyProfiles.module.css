@@ -103,6 +103,7 @@
 
 .controls {
   display: flex;
+  flex: 1;
   min-width: 0;
   align-items: center;
   gap: 10px;
@@ -110,8 +111,9 @@
 
 .searchBox {
   display: flex;
-  width: min(250px, 30vw);
+  width: auto;
   min-height: 40px;
+  flex: 1;
   align-items: center;
   gap: 8px;
   padding: 0 11px;
@@ -486,6 +488,8 @@
     grid-row: 4;
     grid-column: 1;
     gap: 7px;
+    max-height: none;
+    overflow-y: visible;
     padding: 0 15px 14px;
     border-radius: 0 0 10px 10px;
     background: #fff;
@@ -2958,21 +2962,16 @@
 
 @media (max-width: 600px) {
   .studentProfilesPage .controls {
-    grid-template-columns: minmax(0, 1fr) 78px 50px;
+    grid-template-columns: minmax(0, 1fr) 78px;
   }
 
   .studentProfilesPage .searchBox,
-  .studentProfilesPage .filterButton,
-  .studentProfilesPage .addButton {
+  .studentProfilesPage .filterButton {
     min-height: 50px;
   }
 
   .studentProfilesPage .filterButton {
     width: 78px;
-  }
-
-  .studentProfilesPage .addButton {
-    width: 50px;
   }
 
   .studentProfilesPage .metricCard {
