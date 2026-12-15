@@ -30,7 +30,7 @@ const assignments = Array.from({ length: 10 }, (_, index) => ({
   className: 'X-A',
   dueDate: 'Oct 16, 2025',
   submissionCount: 37,
-  status: index === 3 ? 'Evaluated' : 'Open',
+  status: 'Open',
 }));
 
 function LMS() {
@@ -40,9 +40,7 @@ function LMS() {
   const evaluatedAssignmentIds = outletContext.evaluatedAssignmentIds || [];
   const assignmentRows = assignments.map((assignment) => ({
     ...assignment,
-    status: evaluatedAssignmentIds.includes(assignment.id) || assignment.status === 'Evaluated'
-      ? 'Evaluated'
-      : assignment.status,
+    status: evaluatedAssignmentIds.includes(assignment.id) ? 'Evaluated' : assignment.status,
   }));
   const visibleAssignments = showAll ? assignmentRows : assignmentRows.slice(0, 6);
 

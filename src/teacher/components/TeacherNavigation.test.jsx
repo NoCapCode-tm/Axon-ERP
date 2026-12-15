@@ -205,10 +205,15 @@ test('Create Announcement uses the mobile message form layout', () => {
   expect(within(form).getByLabelText('Channel*')).toBeRequired();
 });
 
-test('SETU opens with 14 Mrs. Aishwarya conversations and one selected by default', () => {
+test('SETU initially shows No Chats and starts a new chat from the existing conversations', () => {
   render(<TeacherChat />);
   expect(screen.getByRole('complementary', { name: 'Conversations' })).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(14);
+  expect(screen.getByRole('heading', { name: 'No Chats' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Start a new chat' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
+  expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(1);
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   expect(screen.getByRole('button', { name: 'Mark all as read' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Schedule a meeting' })).toBeInTheDocument();
   const conversation = screen.getByLabelText('Conversation');
@@ -241,16 +246,16 @@ test('Schedule a meeting opens a functional meeting form', () => {
   expect(screen.queryByRole('dialog', { name: 'Schedule a meeting' })).not.toBeInTheDocument();
 });
 
-test('mobile SETU opens with all 14 Mrs. Aishwarya conversations listed', () => {
+test('mobile SETU starts with one new Mrs. Aishwarya conversation', () => {
   const originalMatchMedia = window.matchMedia;
   window.matchMedia = jest.fn().mockReturnValue({ matches: true });
 
   try {
     render(<TeacherChat />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
     const contactButtons = screen.getAllByRole('button', { name: /Mrs. Aishwarya/ });
 
-    expect(contactButtons).toHaveLength(14);
-    expect(contactButtons[0]).toHaveAttribute('aria-current', 'true');
+    expect(contactButtons).toHaveLength(1);
 
     fireEvent.click(contactButtons[0]);
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
@@ -263,12 +268,13 @@ test('mobile SETU opens with all 14 Mrs. Aishwarya conversations listed', () => 
   }
 });
 
-test('tablet SETU opens the selected conversation when a chat is clicked', () => {
+test('tablet SETU opens the one newly created conversation', () => {
   const originalMatchMedia = window.matchMedia;
   window.matchMedia = jest.fn().mockReturnValue({ matches: true });
 
   try {
     render(<TeacherChat />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
     const firstContact = screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0];
 
     expect(document.body).not.toHaveClass('teacher-chat-open');
@@ -283,7 +289,7 @@ test('tablet SETU opens the selected conversation when a chat is clicked', () =>
 
     fireEvent.click(screen.getByRole('button', { name: 'Back to conversations' }));
     expect(document.body).not.toHaveClass('teacher-chat-open');
-    expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(14);
+    expect(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })).toHaveLength(1);
   } finally {
     if (originalMatchMedia) {
       window.matchMedia = originalMatchMedia;
@@ -295,7 +301,8 @@ test('tablet SETU opens the selected conversation when a chat is clicked', () =>
 
 test('Mrs. Aishwarya conversation shows the sample message exchange', () => {
   render(<TeacherChat />);
-  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[1]);
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
 
   const conversation = screen.getByLabelText('Conversation');
   expect(within(conversation).getByText('Mrs. Aishwarya')).toBeInTheDocument();
@@ -317,6 +324,8 @@ test('desktop SETU opens with the latest messages and composer visible', () => {
 
   try {
     render(<TeacherChat />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
+    fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
     const messageList = screen.getByLabelText('Conversation').querySelector('[aria-live="polite"]');
     expect(messageList.scrollTop).toBe(400);
     expect(screen.getByText(
@@ -353,12 +362,13 @@ test('mobile SETU scrolls the already-selected chat into view when opened', () =
 
   try {
     render(<TeacherChat />);
+    fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
     const firstContact = screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0];
-    expect(scrollHeightReads).toBe(1);
+    expect(scrollHeightReads).toBe(0);
 
     fireEvent.click(firstContact);
 
-    expect(scrollHeightReads).toBe(2);
+    expect(scrollHeightReads).toBe(1);
     expect(screen.getByRole('button', { name: 'Back to conversations' })).toBeInTheDocument();
   } finally {
     if (originalMatchMedia) {
@@ -469,6 +479,7 @@ test('SETU chat lets the teacher select a conversation and send a message', () =
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
 
   expect(screen.getByRole('region', { name: 'SETU messaging' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
   fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   fireEvent.change(screen.getByRole('textbox', { name: 'Type your message' }), {
     target: { value: 'I will review it today.' },
@@ -481,6 +492,7 @@ test('chat back control returns to the conversation list', () => {
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
   fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   expect(screen.getByText(/Kindly you please recheck the assignment/)).toBeInTheDocument();
 
@@ -493,6 +505,7 @@ test('clears only the selected chat after confirmation and keeps its contact', (
   render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Messages' }));
   fireEvent.click(screen.getByRole('tab', { name: 'SETU' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
   fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   fireEvent.click(screen.getByRole('button', { name: 'More conversation options' }));
   const clearAction = screen.getByRole('menuitem', { name: 'Clear' });
@@ -514,6 +527,8 @@ test('clears only the selected chat after confirmation and keeps its contact', (
 
 test('clear all returns SETU to the empty chats state', () => {
   render(<TeacherChat />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start a new chat' }));
+  fireEvent.click(screen.getAllByRole('button', { name: /Mrs. Aishwarya/ })[0]);
   fireEvent.click(screen.getByRole('button', { name: 'More conversation options' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Clear all' }));
 
