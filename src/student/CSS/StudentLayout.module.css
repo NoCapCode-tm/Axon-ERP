@@ -1,0 +1,385 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap");
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  color: #202733;
+  background: #f6f7f5;
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.studentSidebarIcon {
+  display: grid;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+}
+
+.studentSidebarLink {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-weight: 400;
+}
+
+.studentSidebarLinkActive {
+  font-weight: 400;
+}
+
+a.studentSidebarLink.studentSidebarLinkActive,
+a.studentSidebarLink.studentSidebarLinkActive:hover,
+a.studentSidebarLink:focus,
+a.studentSidebarLink:focus-visible {
+  color: var(--text, #14181f);
+  background: var(--lime, #e4f77c);
+}
+
+.studentSidebarLink:focus,
+.studentSidebarLink:focus-visible,
+.studentSidebarLink:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.topbarMenu:focus-visible,
+.topbarIconButton:focus-visible,
+.mobileActionsToggle:focus-visible,
+.mobileHeaderMenuButton:focus-visible,
+.backButton:focus-visible {
+  outline: 2px solid #9db93c;
+  outline-offset: 2px;
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding: 12px 16px 10px;
+  background: #f6f7f5;
+  box-sizing: border-box;
+}
+
+.topbarWithActions {
+  min-height: 88px;
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding: 8px 16px 6px;
+}
+
+.topbarTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.welcome {
+  min-width: 0;
+}
+
+.welcome h1 {
+  overflow: hidden;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.welcome h1.dashboardHeading {
+  font-weight: 700;
+}
+
+.welcome p {
+  margin: 4px 0 0;
+  color: #7b8491;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.headerActions {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 28px;
+}
+
+.topbarMenu {
+  display: none;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #202733;
+  background: transparent;
+  cursor: pointer;
+}
+
+.topbarActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobileActionsToggle,
+.mobileActionsMenu,
+.mobileHeaderArtwork,
+.mobileHeaderMenuButton {
+  display: none;
+}
+
+.screenReaderOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.topbarIconButton {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #202733;
+  background: transparent;
+  cursor: pointer;
+}
+
+.topbarIconButton:hover,
+.topbarIconButtonActive {
+  background: #e5f588;
+}
+
+.content {
+  min-height: calc(100vh - 62px);
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.dashboardContent {
+  min-height: calc(100vh - 88px);
+  padding: 0 10px 16px;
+}
+
+.actionPanel {
+  max-width: 720px;
+  padding: 24px;
+  border: 1px solid #edf0eb;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.actionPanel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.emptyState {
+  margin: 18px 0;
+  color: #657080;
+  font-size: 14px;
+}
+
+.backButton {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 7px;
+  color: #202733;
+  background: #e5f588;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .topbarMenu {
+    display: grid;
+  }
+}
+
+@media (max-width: 560px) {
+  .app {
+    background: #f8f8f8;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    padding: 10px;
+    overflow-y: scroll;
+    background: #f8f8f8;
+    box-sizing: border-box;
+  }
+
+  .topbar {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 62px;
+    padding: 10px;
+  }
+
+  .content {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .dashboardContent {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .topbarWithActions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 10px;
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .topbarWithActions .topbarTitleGroup {
+    display: none;
+  }
+
+  .topbarWithActions .mobileHeaderArtwork {
+    position: relative;
+    display: block;
+    width: 100%;
+    line-height: 0;
+  }
+
+  .mobileHeaderArtwork img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mobileHeaderMenuButton {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 48px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .topbarWithActions .mobileActionsToggle {
+    top: 14px;
+    right: 10px;
+  }
+
+  .topbarWithActions .mobileActionsToggle svg {
+    opacity: 0;
+  }
+
+  .topbarActions {
+    display: none;
+  }
+
+  .mobileActionsToggle {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    color: #202733;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .topbarWithActions .headerActions {
+    width: 100%;
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+
+  .mobileActionsMenu {
+    position: absolute;
+    top: 58px;
+    right: 10px;
+    z-index: 20;
+    display: grid;
+    min-width: 170px;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid #e8ece8;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(20, 24, 31, 0.12);
+  }
+
+  .mobileActionsMenu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 5px;
+    color: #202733;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobileActionsMenu button:hover {
+    background: #f2f6e5;
+  }
+
+  .topbarActions {
+    gap: 2px;
+  }
+
+  .topbarIconButton {
+    width: 32px;
+    height: 32px;
+  }
+
+  .content {
+    min-height: calc(100vh - 62px);
+    padding: 16px 12px;
+  }
+
+  .actionPanel {
+    padding: 18px;
+  }
+}
+
