@@ -239,9 +239,28 @@ a.studentSidebarLink:focus-visible {
 
   .topbar {
     flex: 0 0 auto;
-    width: 100%;
+    width: 382px;
+    max-width: 100%;
+    height: 62px;
     min-height: 62px;
-    padding: 10px;
+    padding: 0;
+  }
+
+  .topbarTitleGroup {
+    display: none;
+  }
+
+  .mobileHeaderArtwork {
+    position: relative;
+    display: block;
+    width: 100%;
+    line-height: 0;
+  }
+
+  .mobileHeaderSvg {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .content {
@@ -261,9 +280,11 @@ a.studentSidebarLink:focus-visible {
     align-items: stretch;
     flex-wrap: nowrap;
     gap: 10px;
+    height: auto;
     min-height: 0;
+    margin-right: auto;
+    margin-left: auto;
     padding: 0;
-    background: transparent;
   }
 
   .topbarWithActions .topbarTitleGroup {
@@ -277,16 +298,16 @@ a.studentSidebarLink:focus-visible {
     line-height: 0;
   }
 
-  .mobileHeaderArtwork img {
-    display: block;
-    width: 100%;
-    height: auto;
+  .topbarWithActions .mobileActionsToggle {
+    top: 14px;
+    right: 10px;
   }
 
   .mobileHeaderMenuButton {
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 2;
     display: block;
     width: 48px;
     height: 100%;
@@ -296,27 +317,18 @@ a.studentSidebarLink:focus-visible {
     cursor: pointer;
   }
 
-  .topbarWithActions .mobileActionsToggle {
-    top: 14px;
-    right: 10px;
-  }
-
-  .topbarWithActions .mobileActionsToggle svg {
-    opacity: 0;
-  }
-
   .topbarActions {
     display: none;
   }
 
   .mobileActionsToggle {
     position: absolute;
-    top: 24px;
-    right: 20px;
+    top: 14px;
+    right: 10px;
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
     color: #202733;
@@ -376,6 +388,10 @@ a.studentSidebarLink:focus-visible {
   .content {
     min-height: calc(100vh - 62px);
     padding: 16px 12px;
+  }
+
+  .content.dashboardContent {
+    padding: 0;
   }
 
   .actionPanel {

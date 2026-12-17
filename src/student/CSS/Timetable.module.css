@@ -1,0 +1,215 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin-top: -24px;
+  padding: 0;
+}
+
+.weekToolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 77px;
+  gap: 9px;
+}
+
+.weekPicker {
+  display: flex;
+  min-width: 0;
+  height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #202733;
+  font-size: 11px;
+}
+
+.weekPicker button {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #202733;
+  background: transparent;
+  cursor: pointer;
+}
+
+.weekPicker button:hover,
+.weekPicker button:focus-visible {
+  background: #e5f588;
+}
+
+.downloadButton {
+  display: inline-flex;
+  width: 77px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.downloadButton svg {
+  display: block;
+  flex: none;
+  width: 77px;
+  height: 44px;
+}
+
+.downloadButton:hover {
+  background: #d9ed70;
+}
+
+.downloadButton:focus-visible {
+  outline: 2px solid #9db93c;
+  outline-offset: 2px;
+}
+
+.timetablePanel {
+  min-width: 0;
+  padding: 8px;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.timetablePanel h2 {
+  margin: 0 0 16px;
+  color: #202733;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tableScroll {
+  overflow-x: auto;
+  border-radius: 8px;
+}
+
+.timetable {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: separate;
+  border-spacing: 1px;
+  table-layout: fixed;
+  color: #202733;
+  font-size: 11px;
+}
+
+.timetable th,
+.timetable td {
+  padding: 0;
+}
+
+.timetable thead th {
+  height: 74px;
+  background: #bdd9cb;
+  text-align: center;
+  font-weight: 600;
+}
+
+.timetable thead th:first-child {
+  width: 130px;
+  color: #596373;
+}
+
+.timetable thead th span {
+  display: block;
+  line-height: 1.4;
+}
+
+.timetable tbody tr {
+  height: 76px;
+}
+
+.periodHeading {
+  width: 130px;
+  padding: 8px !important;
+  background: #bdd9cb;
+  color: #596373;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.periodHeading strong,
+.periodHeading span {
+  display: block;
+  white-space: nowrap;
+}
+
+.periodHeading strong {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.classCell {
+  background: #e8fcf0;
+}
+
+.classCell:hover {
+  background: #e5f588;
+}
+
+.classContent {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  color: #202733;
+  font: inherit;
+  font-size: 11px;
+}
+
+.classContent small {
+  color: #7b8491;
+  font-size: 9px;
+}
+
+.noClass {
+  display: grid;
+  height: 76px;
+  place-items: center;
+}
+
+@media (max-width: 560px) {
+  .page {
+    gap: 8px;
+  }
+
+  .weekToolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .weekPicker {
+    height: 38px;
+    padding: 0 4px;
+    font-size: 10px;
+  }
+
+  .downloadButton {
+    width: 77px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .timetablePanel {
+    padding: 10px 8px;
+  }
+
+  .timetablePanel h2 {
+    margin-bottom: 12px;
+  }
+}

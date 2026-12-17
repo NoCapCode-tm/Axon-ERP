@@ -422,13 +422,23 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+    align-content: start;
+    width: 366px;
+    max-width: 100%;
+    height: 80px;
+    margin: 0 auto;
+    box-sizing: border-box;
   }
 
   .quickLink {
     overflow: hidden;
-    min-height: 34px;
-    padding: 0 6px;
-    font-size: 13px;
+    width: 100%;
+    min-height: 35px;
+    height: 35px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+    line-height: 20px;
     text-overflow: ellipsis;
   }
 
@@ -443,8 +453,16 @@
   }
 
   .summaryCard {
-    min-height: 94px;
+    height: 98px;
+    min-height: 98px;
     padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .summaryGrid {
+    width: 366px;
+    max-width: 100%;
+    margin: 0 auto;
   }
 
   .summaryLabel {

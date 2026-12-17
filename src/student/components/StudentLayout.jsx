@@ -1,8 +1,7 @@
 import React, { createContext, useCallback, useState } from 'react';
-import { Bell, Mail, Menu, MoreVertical, Settings } from 'lucide-react';
+import { Bell, Mail, Menu, Settings } from 'lucide-react';
 import TeacherMessages from '../../teacher/pages/Messages';
 import TeacherNotifications from '../../teacher/pages/Notifications';
-import mobileDashboardHeader from '../assets/mobile-dashboard-header.svg';
 import StudentSidebar from './StudentSidebar';
 import styles from '../CSS/StudentLayout.module.css';
 
@@ -46,7 +45,30 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
               </div>
             </div>
             <div className={styles.mobileHeaderArtwork}>
-              <img src={mobileDashboardHeader} alt="" aria-hidden="true" />
+              <svg
+                className={styles.mobileHeaderSvg}
+                width="384"
+                height="62"
+                viewBox="0 0 384 62"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <rect x="0.5" y="0.5" width="383" height="61" fill="white" />
+                <rect x="0.5" y="0.5" width="383" height="61" stroke="#F3F4F6" />
+                <path d="M34 30H12C11.4477 30 11 30.4477 11 31C11 31.5523 11.4477 32 12 32H34C34.5523 32 35 31.5523 35 31C35 30.4477 34.5523 30 34 30Z" fill="#374957" />
+                <path d="M34 23H12C11.4477 23 11 23.4477 11 24C11 24.5523 11.4477 25 12 25H34C34.5523 25 35 24.5523 35 24C35 23.4477 34.5523 23 34 23Z" fill="#374957" />
+                <path d="M34 37H12C11.4477 37 11 37.4477 11 38C11 38.5523 11.4477 39 12 39H34C34.5523 39 35 38.5523 35 38C35 37.4477 34.5523 37 34 37Z" fill="#374957" />
+                <text x="60" y="28" fill="#111827" fontFamily="Manrope, sans-serif" fontSize="28" fontWeight="700">
+                  {activeAction || title}
+                </text>
+                {!activeAction && subtitle && (
+                  <text x="60" y="50" fill="#6B7280" fontFamily="Manrope, sans-serif" fontSize="18" fontWeight="400">
+                    {subtitle}
+                  </text>
+                )}
+                <path d="M358 31C358 31.5523 357.552 32 357 32C356.448 32 356 31.5523 356 31C356 30.4477 356.448 30 357 30C357.552 30 358 30.4477 358 31ZM358 24C358 24.5523 357.552 25 357 25C356.448 25 356 24.5523 356 24C356 23.4477 356.448 23 357 23C357.552 23 358 23.4477 358 24ZM358 38C358 38.5523 357.552 39 357 39C356.448 39 356 38.5523 356 38C356 37.4477 356.448 37 357 37C357.552 37 358 37.4477 358 38Z" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" stroke="#1E1E1E" />
+              </svg>
               <h1 className={styles.screenReaderOnly}>{activeAction || title}</h1>
               {!activeAction && subtitle && <p className={styles.screenReaderOnly}>{subtitle}</p>}
               <button
@@ -78,9 +100,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
               aria-label={accountMenuOpen ? 'Close account actions' : 'Open account actions'}
               aria-expanded={accountMenuOpen}
               onClick={() => setAccountMenuOpen((open) => !open)}
-            >
-              <MoreVertical size={22} aria-hidden="true" />
-            </button>
+            />
             {accountMenuOpen && (
               <div className={styles.mobileActionsMenu} role="menu" aria-label="Student account actions">
                 {accountActions.map(({ label, icon: Icon }) => (
