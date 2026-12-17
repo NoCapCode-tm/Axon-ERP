@@ -489,8 +489,7 @@
   }
 
   .activeCard {
-    outline: 2px solid #E5F588;
-    outline-offset: 1px;
+    outline: none;
   }
 
   .mobileClassHeader {

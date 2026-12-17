@@ -11,7 +11,6 @@ import {
   Mail,
   Menu,
   MoreVertical,
-  Plus,
   Printer,
   Search,
   Settings,
@@ -948,10 +947,6 @@ function StudyProfiles() {
             </div>
           )}
         </div>
-        <button type="button" className={styles.addButton}>
-          <span>Add Students</span>
-          <Plus size={17} aria-hidden="true" />
-        </button>
       </div>
 
       <section className={styles.metrics} aria-label="Student summary">

@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Paperclip,
-  Smile,
   X,
 } from 'lucide-react';
 import styles from '../CSS/Chat.module.css';
@@ -88,8 +87,8 @@ function MeetingDialog({ onClose, onSchedule }) {
 }
 
 function TeacherChat({ initialContacts = contacts }) {
-  const [contactsState, setContactsState] = useState(initialContacts);
-  const [selectedContactId, setSelectedContactId] = useState(initialContacts[0]?.id ?? null);
+  const [contactsState, setContactsState] = useState([]);
+  const [selectedContactId, setSelectedContactId] = useState(null);
   const [contactListView, setContactListView] = useState(() => (
     typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -173,6 +172,17 @@ function TeacherChat({ initialContacts = contacts }) {
     setActionStatus('');
     setClearConfirmScope(null);
     setOptionsOpen(false);
+  };
+
+  const startNewChat = () => {
+    const firstContact = initialContacts[0];
+    if (!firstContact) return;
+
+    setContactsState([firstContact]);
+    setSelectedContactId(null);
+    setContactListView(true);
+    setSearch('');
+    setActionStatus('');
   };
 
   const backToConversations = () => {
@@ -290,7 +300,7 @@ function TeacherChat({ initialContacts = contacts }) {
             ) : (
               <div className={styles.noChats}>
                 <h2>No Chats</h2>
-                <button type="button" className={styles.limeButton}>
+                <button type="button" className={styles.limeButton} onClick={startNewChat}>
                   Start a new chat
                 </button>
               </div>
@@ -408,7 +418,9 @@ function TeacherChat({ initialContacts = contacts }) {
                   aria-label="Add smile emoji"
                   onClick={() => setMessageText((current) => `${current}🙂`)}
                 >
-                  <Smile size={16} />
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                    <path d="M8.00065 1.3335C11.6827 1.3335 14.6673 4.31816 14.6673 8.00016C14.6673 11.6822 11.6827 14.6668 8.00065 14.6668C4.31865 14.6668 1.33398 11.6822 1.33398 8.00016C1.33398 4.31816 4.31865 1.3335 8.00065 1.3335ZM8.00065 2.66683C6.58616 2.66683 5.22961 3.22873 4.22941 4.22893C3.22922 5.22912 2.66732 6.58567 2.66732 8.00016C2.66732 9.41465 3.22922 10.7712 4.22941 11.7714C5.22961 12.7716 6.58616 13.3335 8.00065 13.3335C9.41514 13.3335 10.7717 12.7716 11.7719 11.7714C12.7721 10.7712 13.334 9.41465 13.334 8.00016C13.334 6.58567 12.7721 5.22912 11.7719 4.22893C10.7717 3.22873 9.41514 2.66683 8.00065 2.66683ZM9.86732 9.23816C9.92952 9.17542 10.0036 9.12566 10.0852 9.09178C10.1668 9.05791 10.2543 9.04059 10.3426 9.04083C10.431 9.04108 10.5184 9.05888 10.5998 9.0932C10.6812 9.12753 10.755 9.17769 10.8168 9.24078C10.8787 9.30387 10.9274 9.37862 10.9601 9.4607C10.9928 9.54277 11.0089 9.63052 11.0074 9.71886C11.0058 9.80719 10.9868 9.89435 10.9513 9.97526C10.9158 10.0562 10.8646 10.1292 10.8007 10.1902C10.0537 10.9243 9.04793 11.335 8.00065 11.3335C6.95337 11.335 5.94758 10.9243 5.20065 10.1902C5.07734 10.0658 5.00794 9.89783 5.00745 9.72267C5.00697 9.54751 5.07544 9.37919 5.19807 9.25412C5.32069 9.12904 5.48762 9.05724 5.66276 9.05426C5.83789 9.05127 6.00717 9.11734 6.13398 9.23816C6.6317 9.72788 7.3024 10.0017 8.00065 10.0002C8.72732 10.0002 9.38532 9.71016 9.86732 9.23816ZM5.66732 5.3335C5.93253 5.3335 6.18689 5.43885 6.37442 5.62639C6.56196 5.81393 6.66732 6.06828 6.66732 6.3335C6.66732 6.59871 6.56196 6.85307 6.37442 7.0406C6.18689 7.22814 5.93253 7.3335 5.66732 7.3335C5.4021 7.3335 5.14775 7.22814 4.96021 7.0406C4.77267 6.85307 4.66732 6.59871 4.66732 6.3335C4.66732 6.06828 4.77267 5.81393 4.96021 5.62639C5.14775 5.43885 5.4021 5.3335 5.66732 5.3335ZM10.334 5.3335C10.5992 5.3335 10.8536 5.43885 11.0411 5.62639C11.2286 5.81393 11.334 6.06828 11.334 6.3335C11.334 6.59871 11.2286 6.85307 11.0411 7.0406C10.8536 7.22814 10.5992 7.3335 10.334 7.3335C10.0688 7.3335 9.81441 7.22814 9.62688 7.0406C9.43934 6.85307 9.33398 6.59871 9.33398 6.3335C9.33398 6.06828 9.43934 5.81393 9.62688 5.62639C9.81441 5.43885 10.0688 5.3335 10.334 5.3335Z" fill="#6B7280"/>
+                  </svg>
                 </button>
                 <button className={styles.sendButton} type="submit" aria-label="Send message" disabled={!messageText.trim()}>
                   <svg width="18" height="21" viewBox="0 0 18 21" fill="none" aria-hidden="true" focusable="false">
