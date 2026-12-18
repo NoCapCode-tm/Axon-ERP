@@ -1,0 +1,666 @@
+/* Timetable page. Tokens (--lime, --mint-soft, --muted ...) come from .shell in Dashboard.module.css */
+
+/* TABS */
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f2f4f6;
+  border-radius: 999px;
+}
+
+.tab {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* EMPTY STATE */
+
+.fill {
+  flex: 1;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 60vh;
+  text-align: center;
+}
+
+.emptyArt {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #bcd8cb;
+}
+
+.emptyTitle {
+  margin: 8px 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #4c5868;
+}
+
+.emptyText {
+  margin: 0 0 12px;
+  max-width: 44ch;
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+/* FORM */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--mint-soft);
+  border-radius: 20px;
+}
+
+.control:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.control input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 18px 24px;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.control input::placeholder {
+  color: var(--muted);
+}
+
+.control input:focus {
+  outline: none;
+}
+
+/* time inputs: hide the browser's own "--:--" and picker icon, show our placeholder + clock */
+.control input[type='time']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.empty input[type='time']:not(:focus) {
+  color: transparent;
+}
+
+.placeholder {
+  position: absolute;
+  left: 24px;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  pointer-events: none;
+}
+
+.control:focus-within .placeholder {
+  display: none;
+}
+
+.clockBtn {
+  display: grid;
+  place-items: center;
+  margin-right: 20px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: #4c5868;
+  cursor: pointer;
+}
+
+.timeRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+}
+
+.error {
+  margin: -8px 0 0;
+  font-size: var(--fs-sm);
+  color: #b42318;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* SELECT FIELDS (Subject & Teacher rows) */
+
+.control select {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 18px 60px 18px 24px;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.control select:focus {
+  outline: none;
+}
+
+.control select:disabled {
+  cursor: not-allowed;
+}
+
+.control select option {
+  color: #1c2430;
+}
+
+.unset select {
+  color: var(--muted);
+}
+
+.selectIcon {
+  position: absolute;
+  right: 20px;
+  color: #4c5868;
+  pointer-events: none;
+}
+
+/* TOOLBAR: title + filters (Subject & Teacher, Overview) */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.filterGroup,
+.overviewFilters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill,
+.pillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lime);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.pill {
+  position: relative;
+}
+
+.pill select {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 14px 40px 14px 18px;
+  font-family: inherit;
+  font-size: var(--fs-md);
+  color: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.pill select option {
+  color: #1c2430;
+}
+
+.pillIcon {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+}
+
+.pillBtn {
+  padding: 14px 18px;
+}
+
+.pill:focus-within,
+.pillBtn:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.pill select:focus {
+  outline: none;
+}
+
+.pillBtn:hover,
+.pill:hover {
+  filter: brightness(0.97);
+}
+
+.filterBtn {
+  display: none;
+}
+
+.labelMobile {
+  display: none;
+}
+
+/* SUBJECT & TEACHER ROWS */
+
+.slotList {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.slotRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 40px;
+}
+
+.errorSpaced {
+  margin: 20px 0 0;
+}
+
+.notice {
+  margin: 20px 0 0;
+  font-size: var(--fs-sm);
+  color: #1a7f4b;
+}
+
+.slotActions {
+  margin-top: 28px;
+}
+
+/* OVERVIEW GRID */
+
+.gridWrap {
+  margin-top: 24px;
+  overflow-x: auto;
+  border-radius: 20px;
+}
+
+.grid {
+  width: 100%;
+  min-width: 760px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+
+.gridCorner,
+.gridHead,
+.gridPeriod {
+  background: #bcd8cb;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.gridCorner,
+.gridHead {
+  padding: 16px 12px;
+  text-align: center;
+  font-size: var(--fs-md);
+}
+
+.gridHead span {
+  display: block;
+}
+
+.gridHead span + span {
+  margin-top: 8px;
+}
+
+.gridPeriod {
+  padding: 16px 16px;
+  text-align: left;
+  font-size: var(--fs-md);
+}
+
+.gridPeriod span {
+  display: block;
+}
+
+.gridPeriod span + span {
+  margin-top: 8px;
+}
+
+.gridCell {
+  padding: 16px;
+  background: var(--mint-soft);
+  text-align: left;
+  vertical-align: middle;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.cellMain {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cellSub {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.cellEmpty {
+  text-align: center;
+  color: var(--muted);
+}
+
+/* PERIOD LIST: table on laptop */
+
+.table {
+  margin-top: 8px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+}
+
+.head {
+  padding: 14px 0;
+  background: var(--mint-soft);
+  font-size: var(--fs-md);
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  padding: 10px 0;
+  font-size: var(--fs-md);
+  color: var(--muted);
+}
+
+.range {
+  display: none;
+}
+
+.del {
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lime);
+  color: #4c5868;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.del:hover {
+  filter: brightness(0.96);
+}
+
+.del:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.delText {
+  display: none;
+}
+
+/* TABLET + MOBILE: rows become cards with a Delete block */
+@media (max-width: 1024px) {
+  .head {
+    display: none;
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .row {
+    grid-template-columns: 56px minmax(0, 1fr) 92px;
+    grid-template-areas:
+      'serial name del'
+      'serial range del';
+    padding: 0;
+    text-align: left;
+    column-gap: 0;
+    overflow: hidden;
+    border: 1px solid #e6f6ec;
+    border-radius: var(--radius);
+  }
+
+  .serial {
+    grid-area: serial;
+    padding-left: 18px;
+    align-self: center;
+    font-size: 1.25rem;
+    color: var(--text);
+  }
+
+  .name {
+    grid-area: name;
+    align-self: end;
+    padding-top: 14px;
+    font-size: 1.25rem;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .range {
+    grid-area: range;
+    display: block;
+    padding-bottom: 14px;
+    font-size: var(--fs-md);
+    color: var(--muted);
+  }
+
+  .start,
+  .end,
+  .delIcon {
+    display: none;
+  }
+
+  .del {
+    grid-area: del;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    justify-self: stretch;
+    color: var(--text);
+  }
+
+  .delText {
+    display: inline;
+    font-size: var(--fs-md);
+  }
+
+  /* Subject & Teacher rows: two columns on tablet */
+  .slotRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+  .tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+  }
+
+  .emptyArt {
+    width: 80px;
+    height: 80px;
+  }
+
+  .emptyTitle {
+    font-size: 1.5rem;
+  }
+
+  .timeRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .row {
+    grid-template-columns: 44px minmax(0, 1fr) 92px;
+  }
+
+  .serial {
+    padding-left: 14px;
+  }
+
+  /* Subject & Teacher: title on top, "Filter" + "Add Row" below, fields stacked */
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tools {
+    justify-content: flex-end;
+  }
+
+  .filterBtn {
+    display: inline-flex;
+  }
+
+  .labelDesktop {
+    display: none;
+  }
+
+  .labelMobile {
+    display: inline;
+  }
+
+  .filterGroup {
+    display: none;
+    order: 3;
+    flex: 0 0 100%;
+  }
+
+  .filterOpen {
+    display: flex;
+  }
+
+  .filterGroup .pill {
+    flex: 1;
+  }
+
+  .slotList {
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .slotRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .control select {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .slotActions button {
+    flex: 1;
+  }
+
+  /* Overview: keep the grid readable, scroll sideways, pin the time column */
+  .grid {
+    min-width: 640px;
+  }
+
+  .gridPeriod {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+}
