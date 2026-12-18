@@ -28,11 +28,28 @@ const initialSections = [
   ...['A', 'B', 'C'].map((name, i) => ({ id: i + 5, classId: 2, name, teacher: 'Ananya Iyer', students: 50 })),
 ];
 
-// replace with the real teacher list from the Teacher tab / API
+// subjects point to a section by id (the class comes from the section)
+const initialSubjects = [
+  { id: 1, name: 'Maths', code: 'MAT001', sectionId: 1, teacher: 'Ananya Iyer' },
+  { id: 2, name: 'English', code: 'ENG001', sectionId: 1, teacher: 'Rohan Mehta' },
+  { id: 3, name: 'Science', code: 'SCI001', sectionId: 2, teacher: 'Priya Sharma' },
+  { id: 4, name: 'Maths', code: 'MAT001', sectionId: 2, teacher: 'Ananya Iyer' },
+];
+
+// teacher assignments point to a subject by id
+const initialAssignments = [
+  { id: 1, subjectId: 1, teacher: 'Ananya Iyer' },
+  { id: 2, subjectId: 2, teacher: 'Rohan Mehta' },
+  { id: 3, subjectId: 3, teacher: 'Priya Sharma' },
+];
+
+// replace with the real teacher list from the Teachers & Staff page / API
 const teacherList = ['Ananya Iyer', 'Rohan Mehta', 'Priya Sharma', 'Vikram Rao'];
 
 const emptyYearForm = { name: '', start: '', end: '' };
 const emptySectionForm = { name: '', classId: '', teacher: '', students: '' };
+const emptySubjectForm = { name: '', code: '', classId: '', sectionId: '', teacher: '' };
+const emptyAssignForm = { subjectId: '', teacher: '' };
 
 // "Class 10" -> "10" (mobile cards show "Class - 10")
 const shortClass = (name) => name.replace(/^class\s*/i, '');
@@ -81,13 +98,13 @@ function Field({ label, children }) {
   );
 }
 
-// dropdown with the chevron, used by the class and section forms
-function SelectField({ label, value, onChange, placeholder, options }) {
+// dropdown with the chevron, used by the section, subject and teacher forms
+function SelectField({ label, value, onChange, placeholder, emptyLabel = 'Nothing to select yet', options }) {
   return (
     <Field label={label}>
       <div className={styles.selectWrap}>
         <select value={value} onChange={onChange}>
-          <option value="" disabled>{options.length === 0 ? `No ${placeholder.toLowerCase()} yet` : placeholder}</option>
+          <option value="" disabled>{options.length === 0 ? emptyLabel : placeholder}</option>
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <ChevronDown size={20} aria-hidden="true" />
@@ -292,6 +309,7 @@ function SectionModal({ initial, isEdit, editingId, classOptions, teachers, sect
         value={form.classId}
         onChange={set('classId')}
         placeholder="Select class"
+        emptyLabel="No class yet"
         options={classOptions}
       />
       <SelectField
@@ -299,11 +317,134 @@ function SectionModal({ initial, isEdit, editingId, classOptions, teachers, sect
         value={form.teacher}
         onChange={set('teacher')}
         placeholder="Assign teacher"
+        emptyLabel="No teacher yet"
         options={teachers.map((t) => ({ value: t, label: t }))}
       />
       <Field label="Student Count*">
         <input type="number" inputMode="numeric" min="0" value={form.students} onChange={set('students')} placeholder="Enter student count" />
       </Field>
+    </Modal>
+  );
+}
+
+function SubjectModal({ initial, isEdit, editingId, classOptions, sections, teachers, subjects, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // changing the class clears the section, because sections belong to one class
+  const setClass = (e) => setForm((f) => ({ ...f, classId: e.target.value, sectionId: '' }));
+
+  const sectionOptions = sections
+    .filter((s) => String(s.classId) === form.classId)
+    .map((s) => ({ value: String(s.id), label: s.name }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    const code = form.code.trim().toUpperCase();
+    if (!name || !code || !form.classId || !form.sectionId || !form.teacher) {
+      return setError('Fill in all fields.');
+    }
+
+    const sectionId = Number(form.sectionId);
+    const inSameSection = (s) => s.id !== editingId && s.sectionId === sectionId;
+
+    if (subjects.some((s) => inSameSection(s) && s.name.toLowerCase() === name.toLowerCase())) {
+      return setError(`${name} already exists in this section.`);
+    }
+    if (subjects.some((s) => inSameSection(s) && s.code === code)) {
+      return setError(`Subject code ${code} is already used in this section.`);
+    }
+
+    return onSave({ name, code, sectionId, teacher: form.teacher });
+  };
+
+  return (
+    <Modal
+      title={isEdit ? 'Edit subject' : 'Add new subject'}
+      submitLabel={isEdit ? 'Save Subject' : 'Add Subject'}
+      insets={insets}
+      error={error}
+      onCancel={onCancel}
+      onSubmit={submit}
+    >
+      <Field label="Subject Name*">
+        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter name" autoFocus />
+      </Field>
+      <Field label="Subject Code*">
+        <input type="text" value={form.code} onChange={set('code')} placeholder="Enter code" />
+      </Field>
+      <SelectField
+        label="Class*"
+        value={form.classId}
+        onChange={setClass}
+        placeholder="Select class"
+        emptyLabel="No class yet"
+        options={classOptions}
+      />
+      <SelectField
+        label="Section*"
+        value={form.sectionId}
+        onChange={set('sectionId')}
+        placeholder="Select section"
+        emptyLabel={form.classId ? 'No section in this class' : 'Select a class first'}
+        options={sectionOptions}
+      />
+      <SelectField
+        label="Teacher*"
+        value={form.teacher}
+        onChange={set('teacher')}
+        placeholder="Assign teacher"
+        emptyLabel="No teacher yet"
+        options={teachers.map((t) => ({ value: t, label: t }))}
+      />
+    </Modal>
+  );
+}
+
+function AssignModal({ initial, isEdit, editingId, subjectOptions, teachers, assignments, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!form.subjectId || !form.teacher) return setError('Fill in all fields.');
+
+    const duplicate = assignments.some(
+      (a) => a.id !== editingId && String(a.subjectId) === form.subjectId && a.teacher === form.teacher,
+    );
+    if (duplicate) return setError('This teacher is already assigned to this subject.');
+
+    return onSave({ subjectId: Number(form.subjectId), teacher: form.teacher });
+  };
+
+  return (
+    <Modal
+      title={isEdit ? 'Edit teacher assignment' : 'Assign Teacher'}
+      submitLabel={isEdit ? 'Save' : 'Assign'}
+      insets={insets}
+      error={error}
+      onCancel={onCancel}
+      onSubmit={submit}
+    >
+      <SelectField
+        label="Subject*"
+        value={form.subjectId}
+        onChange={set('subjectId')}
+        placeholder="Select subject"
+        emptyLabel="No subject yet"
+        options={subjectOptions}
+      />
+      <SelectField
+        label="Teacher*"
+        value={form.teacher}
+        onChange={set('teacher')}
+        placeholder="Select teacher"
+        emptyLabel="No teacher yet"
+        options={teachers.map((t) => ({ value: t, label: t }))}
+      />
     </Modal>
   );
 }
@@ -476,6 +617,94 @@ function SectionTab({ sections, classes, onAdd, onEdit, onDelete }) {
   );
 }
 
+function SubjectTab({ subjects, sections, classes, onAdd, onEdit, onDelete }) {
+  if (subjects.length === 0) {
+    return (
+      <div className={styles.card}>
+        <EmptyState
+          title="No Subject Created Yet"
+          text="Add subjects to define what is taught in each class and section."
+          actionLabel="Create Subject"
+          onAction={onAdd}
+        />
+      </div>
+    );
+  }
+
+  // "Class 1" + "A" -> { full: "Class 1 A", short: "1 A" }
+  const place = (sectionId) => {
+    const sec = sections.find((s) => s.id === sectionId);
+    const cls = classes.find((c) => c.id === sec?.classId);
+    if (!sec || !cls) return { full: 'Unknown', short: 'Unknown' };
+    return { full: `${cls.name} ${sec.name}`, short: `${shortClass(cls.name)} ${sec.name}` };
+  };
+
+  const rows = subjects.map((s) => {
+    const where = place(s.sectionId);
+    return {
+      id: s.id,
+      item: s,
+      label: `${s.name} (${where.full})`,
+      cells: [s.name, s.code, s.teacher, where.full],
+      cardTitle: `${s.code} - ${s.name}`,
+      cardMeta: `Teacher - ${s.teacher} • Class - ${where.short}`,
+    };
+  });
+
+  return (
+    <ListSection
+      title="Subject"
+      addLabel="Add Subject"
+      onAdd={onAdd}
+      columns={['Subject Name', 'Subject Code', 'Assigned Teacher', 'Class', 'Action']}
+      rows={rows}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
+  );
+}
+
+function TeacherTab({ assignments, subjects, onAdd, onEdit, onDelete }) {
+  if (assignments.length === 0) {
+    return (
+      <div className={styles.card}>
+        <EmptyState
+          title="No Teacher Assigned Yet"
+          text="Assign teachers to subjects so every class has someone to teach it."
+          actionLabel="Assign Teacher"
+          onAction={onAdd}
+        />
+      </div>
+    );
+  }
+
+  const subjectName = (id) => subjects.find((s) => s.id === id)?.name ?? 'Unknown subject';
+
+  const rows = assignments.map((a) => {
+    const subject = subjectName(a.subjectId);
+    return {
+      id: a.id,
+      item: a,
+      label: `${subject} - ${a.teacher}`,
+      cells: [subject, a.teacher],
+      cardTitle: subject,
+      cardMeta: `Teacher - ${a.teacher}`,
+    };
+  });
+
+  return (
+    <ListSection
+      title="Teacher"
+      addLabel="Assign Teacher"
+      onAdd={onAdd}
+      columns={['Subject', 'Teacher', 'Action']}
+      rows={rows}
+      onEdit={onEdit}
+      onDelete={onDelete}
+    />
+  );
+}
+
 /* ---------- page ---------- */
 
 export default function AcademicStructure() {
@@ -484,7 +713,9 @@ export default function AcademicStructure() {
   const [years, setYears] = useState(initialYears);
   const [classes, setClasses] = useState(initialClasses);
   const [sections, setSections] = useState(initialSections);
-  const [modal, setModal] = useState(null); // null | { type: 'year' | 'class' | 'section', item: object | null }
+  const [subjects, setSubjects] = useState(initialSubjects);
+  const [assignments, setAssignments] = useState(initialAssignments);
+  const [modal, setModal] = useState(null); // null | { type: 'year' | 'class' | 'section' | 'subject' | 'assign', item: object | null }
   const [insets, setInsets] = useState({ top: 0, left: 0, bottom: 0 });
   const [toast, setToast] = useState(null); // null | { text, error }
 
@@ -501,6 +732,12 @@ export default function AcademicStructure() {
     setModal({ type, item });
   };
   const closeModal = () => setModal(null);
+
+  // on mobile the tab bar scrolls sideways, so bring the picked tab into view
+  const pickTab = (name, el) => {
+    setTab(name);
+    el?.scrollIntoView?.({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
 
   /* years */
 
@@ -562,7 +799,53 @@ export default function AcademicStructure() {
     closeModal();
   };
 
-  const deleteSection = (section) => setSections((list) => list.filter((s) => s.id !== section.id));
+  const deleteSection = (section) => {
+    if (subjects.some((s) => s.sectionId === section.id)) {
+      showToast(`Remove the subjects in section ${section.name} before deleting it`, true);
+      return;
+    }
+    setSections((list) => list.filter((s) => s.id !== section.id));
+  };
+
+  /* subjects */
+
+  const saveSubject = (values) => {
+    const editing = modal.item;
+    if (editing) {
+      setSubjects((list) => list.map((s) => (s.id === editing.id ? { ...s, ...values } : s)));
+      showToast('Subject has been updated successfully');
+    } else {
+      setSubjects((list) => [...list, { id: Date.now(), ...values }]);
+      showToast('New subject has been added successfully');
+    }
+    closeModal();
+  };
+
+  const deleteSubject = (subject) => {
+    if (assignments.some((a) => a.subjectId === subject.id)) {
+      showToast(`Remove the teacher assignments for ${subject.name} before deleting it`, true);
+      return;
+    }
+    setSubjects((list) => list.filter((s) => s.id !== subject.id));
+  };
+
+  /* teacher assignments */
+
+  const saveAssignment = (values) => {
+    const editing = modal.item;
+    if (editing) {
+      setAssignments((list) => list.map((a) => (a.id === editing.id ? { ...a, ...values } : a)));
+      showToast('Assignment has been updated successfully');
+    } else {
+      setAssignments((list) => [...list, { id: Date.now(), ...values }]);
+      showToast('Teacher has been assigned successfully');
+    }
+    closeModal();
+  };
+
+  const deleteAssignment = (assignment) => setAssignments((list) => list.filter((a) => a.id !== assignment.id));
+
+  /* derived values */
 
   const yearNames = years.map((y) => y.name).sort().reverse(); // newest first
   const latestYear = yearNames[0] ?? '';
@@ -573,6 +856,25 @@ export default function AcademicStructure() {
     value: String(c.id),
     label: multiYear ? `${c.name} (${c.year})` : c.name,
   }));
+
+  // the same subject name repeats across sections, so the dropdown shows where it belongs
+  const subjectOptions = subjects.map((s) => {
+    const sec = sections.find((x) => x.id === s.sectionId);
+    const cls = classes.find((c) => c.id === sec?.classId);
+    return { value: String(s.id), label: `${s.name} - ${cls?.name ?? '?'} ${sec?.name ?? ''}`.trim() };
+  });
+
+  const subjectFormFor = (item) => {
+    if (!item) return emptySubjectForm;
+    const sec = sections.find((s) => s.id === item.sectionId);
+    return {
+      name: item.name,
+      code: item.code,
+      classId: sec ? String(sec.classId) : '',
+      sectionId: String(item.sectionId),
+      teacher: item.teacher,
+    };
+  };
 
   return (
     <div className={styles.shell}>
@@ -589,7 +891,7 @@ export default function AcademicStructure() {
               role="tab"
               aria-selected={tab === t}
               className={`${styles.tab} ${tab === t ? styles.tabActive : ''}`}
-              onClick={() => setTab(t)}
+              onClick={(e) => pickTab(t, e.currentTarget)}
             >
               {t}
             </button>
@@ -624,10 +926,25 @@ export default function AcademicStructure() {
           />
         )}
 
-        {tab !== 'Academic Year' && tab !== 'Class' && tab !== 'Section' && (
-          <div className={styles.card}>
-            <EmptyState title={`${tab} coming soon`} text={`The ${tab.toLowerCase()} screen will be added here.`} />
-          </div>
+        {tab === 'Subject' && (
+          <SubjectTab
+            subjects={subjects}
+            sections={sections}
+            classes={classes}
+            onAdd={() => openModal('subject')}
+            onEdit={(s) => openModal('subject', s)}
+            onDelete={deleteSubject}
+          />
+        )}
+
+        {tab === 'Teacher' && (
+          <TeacherTab
+            assignments={assignments}
+            subjects={subjects}
+            onAdd={() => openModal('assign')}
+            onEdit={(a) => openModal('assign', a)}
+            onDelete={deleteAssignment}
+          />
         )}
       </main>
 
@@ -683,6 +1000,39 @@ export default function AcademicStructure() {
           insets={insets}
           onCancel={closeModal}
           onSave={saveSection}
+        />
+      )}
+
+      {modal?.type === 'subject' && (
+        <SubjectModal
+          initial={subjectFormFor(modal.item)}
+          isEdit={Boolean(modal.item)}
+          editingId={modal.item?.id}
+          classOptions={classOptions}
+          sections={sections}
+          teachers={teacherList}
+          subjects={subjects}
+          insets={insets}
+          onCancel={closeModal}
+          onSave={saveSubject}
+        />
+      )}
+
+      {modal?.type === 'assign' && (
+        <AssignModal
+          initial={
+            modal.item
+              ? { subjectId: String(modal.item.subjectId), teacher: modal.item.teacher }
+              : emptyAssignForm
+          }
+          isEdit={Boolean(modal.item)}
+          editingId={modal.item?.id}
+          subjectOptions={subjectOptions}
+          teachers={teacherList}
+          assignments={assignments}
+          insets={insets}
+          onCancel={closeModal}
+          onSave={saveAssignment}
         />
       )}
 
