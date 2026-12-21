@@ -8,6 +8,55 @@
   font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+.assignmentsApp,
+.assignmentsApp .workspace,
+.assignmentsApp .topbar {
+  background: #f8f8f8;
+}
+
+.assignmentsApp .topbar {
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+.assignmentsApp :global(aside[aria-label="Student navigation"]) {
+  --sidebar-w: 177px;
+  width: 177px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+
+.assignmentsApp :global(aside[aria-label="Student navigation"]) > div:first-child {
+  gap: 16px;
+  padding: 0 0 20px 4px;
+}
+
+.assignmentsApp :global(aside[aria-label="Student navigation"]) > div:first-child > span {
+  font-size: 16px;
+}
+
+.assignmentsApp :global(aside[aria-label="Student navigation"]) > nav > a {
+  gap: 6px;
+  padding: 12px 8px;
+  font-size: 12px;
+  height: 44px;
+  box-sizing: border-box;
+}
+
+.assignmentsApp :global(aside[aria-label="Student navigation"]) > nav {
+  gap: 0;
+}
+
+.assignmentsApp .welcome h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.assignmentsApp .welcome p {
+  font-size: 12px;
+}
+
 .studentSidebarIcon {
   display: grid;
   flex: 0 0 22px;
@@ -183,6 +232,11 @@ a.studentSidebarLink:focus-visible {
   padding: 0 10px 16px;
 }
 
+.assignmentsContent {
+  min-height: calc(100vh - 62px);
+  padding: 14px 10px 24px;
+}
+
 .actionPanel {
   max-width: 720px;
   padding: 24px;
@@ -216,6 +270,11 @@ a.studentSidebarLink:focus-visible {
   .topbarMenu {
     display: grid;
   }
+
+  .assignmentsApp :global(aside[aria-label="Student navigation"]) {
+    width: 280px;
+    max-width: 85vw;
+  }
 }
 
 @media (max-width: 560px) {
@@ -246,6 +305,10 @@ a.studentSidebarLink:focus-visible {
     padding: 0;
   }
 
+  .assignmentsApp .topbar {
+    padding: 0;
+  }
+
   .topbarTitleGroup {
     display: none;
   }
@@ -272,6 +335,12 @@ a.studentSidebarLink:focus-visible {
     flex: 0 0 auto;
     min-height: 0;
     padding: 0;
+  }
+
+  .assignmentsContent {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0 10px 16px;
   }
 
   .topbarWithActions {
@@ -396,6 +465,27 @@ a.studentSidebarLink:focus-visible {
 
   .actionPanel {
     padding: 18px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 760px) {
+  .assignmentsApp .topbar {
+    height: 65px;
+    min-height: 65px;
+    margin: 10px 10px 0;
+    padding: 8px 10px;
+    border: 1px solid #f3f4f6;
+    background: #fff;
+    box-sizing: border-box;
+  }
+
+  .assignmentsApp .topbarTitleGroup {
+    gap: 16px;
+  }
+
+  .assignmentsContent {
+    min-height: calc(100vh - 65px);
+    padding: 9px 18px 24px;
   }
 }
 

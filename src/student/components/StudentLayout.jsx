@@ -17,12 +17,13 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeAction, setActiveAction] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const isAssignmentsPage = contentMode === 'assignments';
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const openNotifications = useCallback(() => setActiveAction('Notifications'), []);
 
   return (
     <StudentLayoutActionsContext.Provider value={{ openNotifications }}>
-      <div className={styles.app}>
+      <div className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}`}>
         <StudentSidebar open={sidebarOpen} onClose={closeSidebar} />
         <div className={styles.workspace}>
           <header className={`${styles.topbar}${headerActions && !activeAction ? ` ${styles.topbarWithActions}` : ''}`}>
@@ -141,7 +142,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
             </main>
           ) : (
             <main
-              className={`${styles.content}${contentMode === 'dashboard' ? ` ${styles.dashboardContent}` : ''}`}
+              className={`${styles.content}${contentMode === 'dashboard' ? ` ${styles.dashboardContent}` : ''}${isAssignmentsPage ? ` ${styles.assignmentsContent}` : ''}`}
               aria-label={`${title} content`}
             >
               {children}
