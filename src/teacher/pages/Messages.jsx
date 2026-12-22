@@ -16,59 +16,6 @@ import styles from '../CSS/Message.module.css';
 
 const tabs = ['Announcement', 'Circular', 'SETU'];
 
-const initialPosts = [
-  {
-    id: 'sports-day',
-    type: 'Announcement',
-    title: 'Annual Sports Day',
-    sender: 'Admin',
-    audience: 'Entire school',
-    date: '25/08/26',
-    description:
-      'The Annual Sports Day will be held on 25 August 2026. Students are encouraged to participate enthusiastically and report on time in their respective sports attire. Parents are welcome to attend and cheer for the participants.',
-    status: 'Posted',
-  },
-  {
-    id: 'sports-day-draft',
-    type: 'Announcement',
-    title: 'Annual Sports Day',
-    sender: 'Admin',
-    audience: 'Entire school',
-    date: '25/08/26',
-    description:
-      'The Annual Sports Day will be held on 25 August 2026. Students are encouraged to participate enthusiastically and report on time in their respective sports attire. Parents are welcome to attend and cheer for the participants.',
-    status: 'Draft',
-  },
-  {
-    id: 'holiday-circular',
-    type: 'Circular',
-    title: 'Holiday Circular',
-    audience: 'Entire school',
-    date: '25/08/26',
-    description:
-      'Dear Parents,\nThe school will remain closed from 21 October 2025 to 25 October 2025 on account of the festival holidays.',
-    status: 'Posted',
-  },
-];
-
-const tabletCircularPost = {
-  id: 'holiday-circular-copy',
-  type: 'Circular',
-  title: 'Holiday Circular',
-  audience: 'Entire school',
-  date: '25/08/26',
-  description:
-    'Dear Parents,\nThe school will remain closed from 21 October 2025 to 25 October 2025 on account of the festival holidays.',
-  status: 'Posted',
-};
-
-const initialDrafts = [
-  { id: 'fees-1', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
-  { id: 'fees-2', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
-  { id: 'fees-3', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
-  { id: 'fees-4', title: 'Fees Update', description: 'Fee payment is now open. Parents are requested to pay the outstanding fees before the due date.' },
-].map((draft) => ({ ...draft, type: 'Announcement', status: 'Draft' }));
-
 const emptyForm = {
   title: '',
   sender: '',
@@ -346,8 +293,8 @@ function Messages() {
   const [filter, setFilter] = useState('All');
   const [filterOpen, setFilterOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [posts, setPosts] = useState(initialPosts);
-  const [drafts, setDrafts] = useState(initialDrafts);
+  const [posts, setPosts] = useState([]);
+  const [drafts, setDrafts] = useState([]);
 
   const filterOptions = ['Posted', 'Draft'];
 
@@ -373,10 +320,13 @@ function Messages() {
     setPosts((current) => [{ ...draft, type, status: 'Posted', date: draft.date || 'Today' }, ...current]);
   };
 
-  const createButtonLabel = activeTab === 'Announcement' ? 'Create Announcements' : `Create ${activeTab}`;
+  const createButtonLabel = `Create ${activeTab}`;
+  const isEmptyPage = activeTab !== 'SETU'
+    && visiblePosts.length === 0
+    && visibleDrafts.length === 0;
 
   return (
-    <main className={styles.messagePage}>
+    <main className={`${styles.messagePage}${isEmptyPage ? ` ${styles.announcementEmptyPage}` : ''}`}>
       <div className={styles.tabBar} role="tablist" aria-label="Message type">
         {tabs.map((tab) => (
           <button
@@ -395,10 +345,14 @@ function Messages() {
       {activeTab === 'SETU' ? (
         <TeacherChat />
       ) : visiblePosts.length === 0 && visibleDrafts.length === 0 ? (
-        <section className={styles.emptyMessage}>
-          <div className={styles.emptyMessageIcon}><MessageCircle size={31} aria-hidden="true" /></div>
-          <h2>School Admin / Communication / {activeTab}</h2>
-          <p>Keep your school community informed by creating your first {activeTab.toLowerCase()}. Share updates, notices, or important information with the right audience.</p>
+        <section className={`${styles.emptyMessage} ${styles.announcementEmpty}`}>
+          <div className={styles.emptyMessageIcon} />
+          <h2>{activeTab === 'Announcement' ? 'No Announcements Created Yet' : `School Admin/ Communication/ ${activeTab}`}</h2>
+          <p>
+            {activeTab === 'Announcement'
+              ? 'Keep your school community informed by creating your first announcement. Share updates, events, notices, or important information with the right audience.'
+              : `Keep your school community informed by creating your first ${activeTab.toLowerCase()}. Share updates, notices, or important information with the right audience.`}
+          </p>
           <button type="button" className={styles.limeButton} onClick={() => setModalOpen(true)}>
             Create {activeTab} <CirclePlus size={15} aria-hidden="true" />
           </button>
@@ -444,9 +398,6 @@ function Messages() {
           <div className={`${styles.messageGrid}${activeTab === 'Circular' ? ` ${styles.circularMessageGrid}` : ''}`}>
             <section className={styles.postList} aria-label={`${activeTab} messages`}>
               {visiblePosts.map((post) => <MessageCard key={post.id} post={post} />)}
-              {activeTab === 'Circular' && (
-                <MessageCard post={tabletCircularPost} className={styles.tabletOnlyPost} />
-              )}
             </section>
             <aside
               className={`${styles.draftPanel}${activeTab === 'Circular' ? ` ${styles.circularDraftPanel}` : ''}`}
@@ -468,9 +419,9 @@ function Messages() {
             {activeTab === 'Circular' && (
               <aside className={styles.mobileDraftPanel} aria-label="Drafted Circular">
                 <h2>Drafted Circular</h2>
-                {drafts.filter((draft) => draft.type === 'Announcement').length === 0 ? (
+                {drafts.filter((draft) => draft.type === 'Circular').length === 0 ? (
                   <p className={styles.noDrafts}>No drafts yet.</p>
-                ) : drafts.filter((draft) => draft.type === 'Announcement').map((draft) => (
+                ) : drafts.filter((draft) => draft.type === 'Circular').map((draft) => (
                   <article className={styles.draftCard} key={`mobile-${draft.id}`}>
                     <h3>{draft.title}</h3>
                     <p>{draft.description}</p>

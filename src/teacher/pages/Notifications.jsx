@@ -13,6 +13,7 @@ const initialNotifications = Array.from({ length: 14 }, (_, index) => ({
 function Notifications() {
   const [notifications, setNotifications] = useState(initialNotifications);
   const [filter, setFilter] = useState('All');
+  const [filterOpen, setFilterOpen] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
 
   const filteredNotifications = useMemo(
@@ -39,15 +40,43 @@ function Notifications() {
         <button type="button" className={styles.markAllButton} onClick={markAllRead}>
           Mark all as read
         </button>
-        <label className={styles.filter}>
-          <span className={styles.visuallyHidden}>Filter notifications</span>
-          <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-            <option value="All">Filter</option>
-            <option value="Unread">Unread</option>
-            <option value="Read">Read</option>
-          </select>
-          <ChevronDown size={14} aria-hidden="true" />
-        </label>
+        <div className={styles.filterControl}>
+          <button
+            type="button"
+            className={styles.filter}
+            aria-label="Filter notifications"
+            aria-haspopup="listbox"
+            aria-expanded={filterOpen}
+            aria-controls="notification-filter-options"
+            onClick={() => setFilterOpen((open) => !open)}
+          >
+            <span>Filter</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          {filterOpen && (
+            <div
+              className={styles.filterMenu}
+              id="notification-filter-options"
+              role="listbox"
+              aria-label="Filter notifications"
+            >
+              {['Unread', 'Read'].map((option) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={filter === option}
+                  key={option}
+                  onClick={() => {
+                    setFilter((current) => (current === option ? 'All' : option));
+                    setFilterOpen(false);
+                  }}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       <section className={styles.notificationList} aria-label="Notifications">
