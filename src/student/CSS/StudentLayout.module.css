@@ -19,34 +19,6 @@
   padding-left: 20px;
 }
 
-.assignmentsApp :global(aside[aria-label="Student navigation"]) {
-  --sidebar-w: 177px;
-  width: 177px;
-  padding: 4px;
-  box-sizing: border-box;
-}
-
-.assignmentsApp :global(aside[aria-label="Student navigation"]) > div:first-child {
-  gap: 16px;
-  padding: 0 0 20px 4px;
-}
-
-.assignmentsApp :global(aside[aria-label="Student navigation"]) > div:first-child > span {
-  font-size: 16px;
-}
-
-.assignmentsApp :global(aside[aria-label="Student navigation"]) > nav > a {
-  gap: 6px;
-  padding: 12px 8px;
-  font-size: 12px;
-  height: 44px;
-  box-sizing: border-box;
-}
-
-.assignmentsApp :global(aside[aria-label="Student navigation"]) > nav {
-  gap: 0;
-}
-
 .assignmentsApp .welcome h1 {
   font-size: 22px;
   font-weight: 700;
@@ -271,10 +243,6 @@ a.studentSidebarLink:focus-visible {
     display: grid;
   }
 
-  .assignmentsApp :global(aside[aria-label="Student navigation"]) {
-    width: 280px;
-    max-width: 85vw;
-  }
 }
 
 @media (max-width: 560px) {
@@ -466,13 +434,38 @@ a.studentSidebarLink:focus-visible {
   .actionPanel {
     padding: 18px;
   }
+
+  .assignmentsApp .workspace {
+    gap: 8px;
+    scrollbar-width: none;
+  }
+
+  .assignmentsApp .workspace::-webkit-scrollbar {
+    display: none;
+  }
+
+  .assignmentsContent {
+    padding: 0 8px 16px;
+  }
+
 }
 
-@media (min-width: 561px) and (max-width: 760px) {
+@media (min-width: 561px) and (max-width: 1024px) {
+  .assignmentsApp .workspace {
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .assignmentsApp .workspace::-webkit-scrollbar {
+    display: none;
+  }
+
   .assignmentsApp .topbar {
     height: 65px;
     min-height: 65px;
-    margin: 10px 10px 0;
+    margin: 9.5px 9.5px 0;
     padding: 8px 10px;
     border: 1px solid #f3f4f6;
     background: #fff;
@@ -480,12 +473,12 @@ a.studentSidebarLink:focus-visible {
   }
 
   .assignmentsApp .topbarTitleGroup {
-    gap: 16px;
+    gap: 17px;
   }
 
   .assignmentsContent {
     min-height: calc(100vh - 65px);
-    padding: 9px 18px 24px;
+    padding: 9.5px 18px 24px;
   }
 }
 

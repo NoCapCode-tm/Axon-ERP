@@ -45,6 +45,7 @@ function AssignmentList() {
               <h2>Algebraic Expressions - Chapter 5 Exercise</h2>
               <p>
                 Solve all problems from Exercise 5.3 (Q1-Q15). Show complete working for each step.
+                <br className={styles.mobileDescriptionBreak} />
                 Reference: NCERT Class X Chapter 5.
               </p>
               <div className={styles.assignmentMeta}>

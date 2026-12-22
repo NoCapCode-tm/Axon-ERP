@@ -71,6 +71,10 @@
   margin: 0;
 }
 
+.mobileDescriptionBreak {
+  display: none;
+}
+
 .assignmentDetails h2 {
   overflow: hidden;
   color: #111827;
@@ -152,7 +156,80 @@
   }
 }
 
-@media (min-width: 561px) and (max-width: 760px) {
+@media (max-width: 560px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filterButton {
+    flex: 0 0 auto;
+    min-height: 35px;
+  }
+
+  .assignmentCard {
+    grid-template-columns: 44px minmax(0, 1fr) 84px;
+    align-items: center;
+    gap: 16px;
+    min-height: 217px;
+    padding: 10px;
+  }
+
+  .assignmentMarker {
+    width: 44px;
+    height: 44px;
+  }
+
+  .assignmentDetails h2 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .assignmentDetails {
+    align-self: start;
+    gap: 10px;
+  }
+
+  .assignmentDetails p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .mobileDescriptionBreak {
+    display: block;
+  }
+
+  .assignmentMeta {
+    gap: 0;
+    font-size: 12px;
+  }
+
+  .assignmentMeta span:nth-child(2) {
+    display: none;
+  }
+
+  .tags {
+    grid-column: auto;
+    grid-row: auto;
+    flex-direction: column;
+    align-self: start;
+    gap: 4px;
+  }
+
+  .tags span {
+    width: 84px;
+    padding: 3.5px 8px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 1024px) {
   .filterButton {
     min-height: 35px;
   }
