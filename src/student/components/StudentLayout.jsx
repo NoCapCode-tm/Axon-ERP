@@ -23,7 +23,9 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
 
   return (
     <StudentLayoutActionsContext.Provider value={{ openNotifications }}>
-      <div className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}`}>
+      <div
+        className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}`}
+      >
         <StudentSidebar open={sidebarOpen} onClose={closeSidebar} />
         <div className={styles.workspace}>
           <header className={`${styles.topbar}${headerActions && !activeAction ? ` ${styles.topbarWithActions}` : ''}`}>

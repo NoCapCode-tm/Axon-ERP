@@ -1,0 +1,453 @@
+.page {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: -10px -14px 0;
+  padding-bottom: 12px;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  width: 1243px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.summaryCard {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  height: 60px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.summaryCard span,
+.summaryCard strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summaryCard span {
+  color: #202733;
+  font-size: 15px;
+  line-height: 18px;
+}
+
+.summaryCard strong {
+  color: #89919d;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 18px;
+}
+
+.visualizationGrid {
+  display: grid;
+  grid-template-columns: 494px 741px;
+  gap: 8px;
+  width: 1243px;
+  height: 513px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.panel {
+  min-width: 0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.calendarPanel {
+  height: 100%;
+  padding: 8px 10px 10px;
+  box-sizing: border-box;
+}
+
+.calendarPanel h2,
+.lessonsPanel h2 {
+  margin: 0;
+  color: #202733;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-rows: 40px 1fr auto;
+  gap: 12px;
+  min-height: 441px;
+  margin-top: 16px;
+  padding: 24px;
+  background: rgba(232, 252, 240, 0.58);
+  box-sizing: border-box;
+}
+
+.monthPicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 22px;
+  background: #fff;
+  color: #202733;
+  font-size: 11px;
+}
+
+.monthPicker button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #4b5563;
+  background: transparent;
+  cursor: pointer;
+}
+
+.monthPicker button:hover,
+.monthPicker button:focus-visible {
+  background: #e5f588;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 0;
+}
+
+.weekday {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: #374151;
+  font-size: 10px;
+}
+
+.calendarDay {
+  display: grid;
+  place-items: center;
+  width: min(100%, 36px);
+  aspect-ratio: 1.07;
+  border-radius: 6px;
+  color: #4b5563;
+  font-size: 11px;
+}
+
+.outsideMonth {
+  color: #89919d;
+  background: transparent;
+}
+
+.present {
+  background: #e5f588;
+}
+
+.absent {
+  background: #bdd9cb;
+}
+
+.leave {
+  background: #cfe7dc;
+}
+
+.today {
+  background: #ccd97f;
+  color: #111827;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #374151;
+  font-size: 9px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.legend i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.presentDot {
+  background: #e5f588;
+}
+
+.absentDot {
+  background: #bdd9cb;
+}
+
+.leaveDot {
+  background: #cfe7dc;
+}
+
+.todayDot {
+  background: #ccd97f;
+}
+
+.trendPanel {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.chartFilters {
+  position: absolute;
+  z-index: 1;
+  top: 18px;
+  right: 26px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.chartFilters label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 75px;
+  width: 75px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #e8fcf0;
+  box-sizing: border-box;
+}
+
+.chartFilters label:first-child {
+  flex-basis: 106px;
+  width: 106px;
+}
+
+.chartFilters select {
+  width: 100%;
+  padding: 0 16px 0 0;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  color: #6b7280;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chartFilters label > svg {
+  position: absolute;
+  right: 8px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.chart {
+  position: absolute;
+  inset: 0;
+}
+
+.lessonsPanel {
+  min-height: 338px;
+  padding: 8px 10px 10px;
+}
+
+.lessonsPanel h2 {
+  margin-bottom: 16px;
+}
+
+.tableScroller {
+  overflow-x: auto;
+}
+
+.lessonsTable {
+  width: 100%;
+  min-width: 570px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #89919d;
+  font-size: 11px;
+  text-align: center;
+}
+
+.lessonsTable thead {
+  height: 44px;
+  background: #e8fcf0;
+  color: #4b5563;
+}
+
+.lessonsTable th {
+  padding: 0 8px;
+  font-weight: 500;
+}
+
+.lessonsTable tbody tr {
+  height: 44.5px;
+}
+
+.lessonsTable td {
+  padding: 3px 8px;
+}
+
+.downloadButton {
+  display: inline-flex;
+  width: 77px;
+  height: 35px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #4b5563;
+  background: #e5f588;
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.downloadButton:hover {
+  background: #d9ed70;
+}
+
+.paymentDone {
+  color: #166534;
+}
+
+.paymentPending {
+  color: #b91c1c;
+}
+
+.screenReaderOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 1522px) {
+  .summaryGrid,
+  .visualizationGrid {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .visualizationGrid {
+    grid-template-columns: minmax(0, 0.667fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .visualizationGrid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .calendarPanel {
+    height: auto;
+  }
+
+  .calendar {
+    min-height: 420px;
+  }
+
+  .trendPanel {
+    height: auto;
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    gap: 8px;
+    margin: 0;
+    padding-bottom: 8px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summaryCard {
+    height: 60px;
+  }
+
+  .calendarPanel,
+  .lessonsPanel {
+    padding: 10px;
+  }
+
+  .calendar {
+    min-height: 370px;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 12px 8px;
+  }
+
+  .calendarGrid {
+    gap: 3px;
+  }
+
+  .weekday {
+    font-size: 9px;
+  }
+
+  .calendarDay {
+    width: min(100%, 34px);
+    font-size: 10px;
+  }
+
+  .legend {
+    gap: 3px;
+    font-size: 8px;
+  }
+
+  .legend span {
+    gap: 3px;
+  }
+
+  .trendPanel {
+    min-height: 330px;
+    padding: 0;
+  }
+
+  .chartFilters label {
+    height: 36px;
+  }
+
+  .lessonsPanel {
+    min-height: 0;
+  }
+
+  .lessonsPanel h2 {
+    margin-bottom: 12px;
+  }
+
+  .lessonsTable {
+    min-width: 540px;
+  }
+}
