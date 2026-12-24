@@ -384,7 +384,8 @@
 @media (max-width: 560px) {
   .page {
     gap: 8px;
-    margin: 0;
+    width: calc(100% + 8px);
+    margin: -18px -22px 0 -4px;
     padding-bottom: 8px;
   }
 
@@ -401,53 +402,98 @@
     padding: 10px;
   }
 
+  .calendarPanel {
+    height: 618px;
+    box-sizing: border-box;
+  }
+
+  .calendarPanel h2,
+  .lessonsPanel h2 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
   .calendar {
-    min-height: 370px;
+    height: 550px;
+    min-height: 0;
     gap: 8px;
-    margin-top: 12px;
-    padding: 12px 8px;
+    margin-top: 24px;
+    padding: 24px;
   }
 
   .calendarGrid {
-    gap: 3px;
+    grid-template-rows: 70.4px repeat(6, 58px);
+    align-content: start;
+    gap: 0 6px;
   }
 
   .weekday {
-    font-size: 9px;
+    align-self: start;
+    height: 58px;
+    justify-items: start;
+    padding-left: 1px;
+    font-size: 14px;
   }
 
   .calendarDay {
-    width: min(100%, 34px);
-    font-size: 10px;
+    width: min(100%, 35.7px);
+    aspect-ratio: 0.712;
+    justify-self: start;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  .leave {
+    background: #bdd9cb;
   }
 
   .legend {
-    gap: 3px;
-    font-size: 8px;
+    gap: 6px;
+    font-size: 12px;
   }
 
   .legend span {
-    gap: 3px;
+    gap: 6px;
+  }
+
+  .legend i {
+    width: 10px;
+    height: 10px;
+    flex-basis: 10px;
   }
 
   .trendPanel {
-    min-height: 330px;
+    height: 337px;
+    min-height: 337px;
     padding: 0;
   }
 
   .chartFilters label {
-    height: 36px;
+    height: 40px;
   }
 
   .lessonsPanel {
-    min-height: 0;
+    width: calc(100% + 16px);
+    height: 379.5px;
+    min-height: 379.5px;
+    margin-top: 2px;
+    margin-left: -8px;
+    box-sizing: border-box;
   }
 
   .lessonsPanel h2 {
-    margin-bottom: 12px;
+    margin-bottom: 24px;
   }
 
   .lessonsTable {
-    min-width: 540px;
+    min-width: 0;
+  }
+
+  .lessonsTable thead {
+    height: 64px;
+  }
+
+  .lessonsTable tbody tr {
+    height: 49.5px;
   }
 }

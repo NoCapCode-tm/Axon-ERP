@@ -41,9 +41,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
                 <Menu size={22} aria-hidden="true" />
               </button>
               <div className={styles.welcome}>
-                <h1 className={!activeAction && title === 'Dashboard' ? styles.dashboardHeading : undefined}>
-                  {activeAction || title}
-                </h1>
+                <h1>{activeAction || title}</h1>
                 {!activeAction && subtitle && <p>{subtitle}</p>}
               </div>
             </div>
@@ -62,11 +60,11 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
                 <path d="M34 30H12C11.4477 30 11 30.4477 11 31C11 31.5523 11.4477 32 12 32H34C34.5523 32 35 31.5523 35 31C35 30.4477 34.5523 30 34 30Z" fill="#374957" />
                 <path d="M34 23H12C11.4477 23 11 23.4477 11 24C11 24.5523 11.4477 25 12 25H34C34.5523 25 35 24.5523 35 24C35 23.4477 34.5523 23 34 23Z" fill="#374957" />
                 <path d="M34 37H12C11.4477 37 11 37.4477 11 38C11 38.5523 11.4477 39 12 39H34C34.5523 39 35 38.5523 35 38C35 37.4477 34.5523 37 34 37Z" fill="#374957" />
-                <text x="60" y="28" fill="#111827" fontFamily="Manrope, sans-serif" fontSize="28" fontWeight="700">
+                <text x="60" y="28" fill="#111827" fontFamily="Manrope, sans-serif" fontSize="18" fontWeight="700">
                   {activeAction || title}
                 </text>
                 {!activeAction && subtitle && (
-                  <text x="60" y="50" fill="#6B7280" fontFamily="Manrope, sans-serif" fontSize="18" fontWeight="400">
+                  <text x="60" y="50" fill="#6B7280" fontFamily="Manrope, sans-serif" fontSize="12" fontWeight="400">
                     {subtitle}
                   </text>
                 )}
