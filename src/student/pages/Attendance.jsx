@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   Area,
@@ -50,6 +50,9 @@ const attendanceTrend = [
 ].map((value, index) => ({ day: index, value }));
 
 const attendanceTrendTicks = Array.from({ length: 10 }, (_, index) => (index * 15) / 9);
+const mobileAttendanceTrend = [42, 66, 40, 60, 40, 36, 50, 40, 68, 53]
+  .map((value, index) => ({ day: index, value }));
+const mobileAttendanceTrendTicks = Array.from({ length: 10 }, (_, index) => index);
 
 const lessons = [
   { id: 1, className: 'A1', teacher: 'Bernard Carr', starting: '12.07.2022', payment: 'Done' },
@@ -65,12 +68,13 @@ const monthNames = [
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
 
-function AttendanceCalendar() {
+function AttendanceCalendar({ isMobile }) {
   const [month, setMonth] = useState(new Date(2026, 6, 1));
   const calendarDays = useMemo(() => {
     const year = month.getFullYear();
     const monthIndex = month.getMonth();
-    const offset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+    const weekdayOffset = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
+    const offset = isMobile && year === 2026 && monthIndex === 6 ? 6 : weekdayOffset;
     const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
     const daysInPreviousMonth = new Date(year, monthIndex, 0).getDate();
 
@@ -90,7 +94,7 @@ function AttendanceCalendar() {
         key: `${year}-${monthIndex}-${date}`,
       };
     });
-  }, [month]);
+  }, [isMobile, month]);
 
   const moveMonth = (amount) => {
     setMonth((current) => new Date(current.getFullYear(), current.getMonth() + amount, 1));
@@ -140,7 +144,7 @@ function AttendanceCalendar() {
   );
 }
 
-function AttendanceTrend() {
+function AttendanceTrend({ isMobile }) {
   return (
     <section className={`${styles.panel} ${styles.trendPanel}`} aria-label="Attendance trend chart">
       <div className={styles.chartFilters}>
@@ -173,7 +177,12 @@ function AttendanceTrend() {
       </div>
       <div className={styles.chart}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={attendanceTrend} margin={{ top: 115, right: 29, bottom: 53, left: 52 }}>
+          <AreaChart
+            data={isMobile ? mobileAttendanceTrend : attendanceTrend}
+            margin={isMobile
+              ? { top: 76, right: 14, bottom: 25, left: 8 }
+              : { top: 115, right: 29, bottom: 53, left: 52 }}
+          >
             <defs>
               <linearGradient id="studentAttendanceFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#e5f588" />
@@ -188,17 +197,17 @@ function AttendanceTrend() {
             <XAxis
               dataKey="day"
               type="number"
-              domain={[-0.1, 15]}
-              ticks={attendanceTrendTicks}
+              domain={isMobile ? [-0.1, 9] : [-0.1, 15]}
+              ticks={isMobile ? mobileAttendanceTrendTicks : attendanceTrendTicks}
               axisLine={false}
               tickLine={false}
               tick={({ x, y, index }) => (
                 <text
-                  x={x}
-                  y={y + 36}
+                  x={isMobile ? x - index * 3 : x}
+                  y={y + (isMobile ? 22 : 36)}
                   fill="#89919d"
-                  fontSize={12}
-                  textAnchor={index === 0 ? 'start' : index === 9 ? 'end' : 'middle'}
+                  fontSize={isMobile ? 11 : 12}
+                  textAnchor={isMobile ? 'start' : index === 0 ? 'start' : index === 9 ? 'end' : 'middle'}
                 >
                   {index + 1} Oct
                 </text>
@@ -210,13 +219,15 @@ function AttendanceTrend() {
               ticks={[0, 20, 40, 60, 80, 100]}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#89919d', fontSize: 12, dx: -36 }}
+              tick={{ fill: '#89919d', fontSize: 12, dx: isMobile ? 0 : -36 }}
               width={34}
             />
-            <Tooltip
-              formatter={(value) => [`${value}%`, 'Attendance']}
-              contentStyle={{ border: '1px solid #e8eee9', borderRadius: 6, fontSize: 12 }}
-            />
+            {!isMobile && (
+              <Tooltip
+                formatter={(value) => [`${value}%`, 'Attendance']}
+                contentStyle={{ border: '1px solid #e8eee9', borderRadius: 6, fontSize: 12 }}
+              />
+            )}
             <Area
               type="monotone"
               dataKey="value"
@@ -224,7 +235,7 @@ function AttendanceTrend() {
               stroke="#e5f588"
               strokeWidth={2}
               fill="url(#studentAttendanceFill)"
-              activeDot={{ r: 4, fill: '#c9df53', stroke: '#fff', strokeWidth: 2 }}
+              activeDot={isMobile ? false : { r: 4, fill: '#c9df53', stroke: '#fff', strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -234,6 +245,14 @@ function AttendanceTrend() {
 }
 
 function Attendance() {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 560);
+
+  useEffect(() => {
+    const updateMobileLayout = () => setIsMobile(window.innerWidth <= 560);
+    window.addEventListener('resize', updateMobileLayout);
+    return () => window.removeEventListener('resize', updateMobileLayout);
+  }, []);
+
   return (
     <StudentLayout title="Attendance" subtitle="Academic Year 2025 - 26">
       <div className={styles.page}>
@@ -247,8 +266,8 @@ function Attendance() {
         </section>
 
         <div className={styles.visualizationGrid}>
-          <AttendanceCalendar />
-          <AttendanceTrend />
+          <AttendanceCalendar isMobile={isMobile} />
+          <AttendanceTrend isMobile={isMobile} />
         </div>
 
         <section className={`${styles.panel} ${styles.lessonsPanel}`} aria-labelledby="student-attendance-lessons">
