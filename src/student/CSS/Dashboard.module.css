@@ -1,0 +1,589 @@
+.dashboardPage {
+  min-width: 0;
+  padding-bottom: 16px;
+}
+
+.quickLinks {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+}
+
+.quickLink,
+.viewAll,
+.downloadButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 4px;
+  color: #111827;
+  background: #e5f588;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.quickLink {
+  min-height: 27px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.quickLink:hover,
+.viewAll:hover,
+.downloadButton:hover {
+  background: #d9ed70;
+}
+
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(230px, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.primaryColumn,
+.sideColumn {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.card {
+  min-width: 0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.summaryCard {
+  min-height: 78px;
+  padding: 8px;
+}
+
+.summaryLabel,
+.summaryDetail,
+.summaryValue {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summaryLabel {
+  color: #4b5563;
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.summaryValue {
+  margin-top: 4px;
+  color: #111827;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.summaryDetail {
+  margin-top: 2px;
+  color: #89919d;
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.academicGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+}
+
+.scheduleCard,
+.assignmentsCard,
+.announcementsCard,
+.performanceCard,
+.lessonsCard {
+  padding: 10px;
+}
+
+.scheduleCard,
+.assignmentsCard {
+  min-height: 350px;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sectionHeading h2,
+.lessonsCard h2,
+.performanceHeading h2 {
+  overflow: hidden;
+  margin: 0;
+  color: #111827;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionHeading > span {
+  flex: 0 0 auto;
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.viewAll {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.scheduleList,
+.assignmentList,
+.announcementList {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scheduleRow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.scheduleRow time {
+  color: #4b5563;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.scheduleDetails {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.scheduleDetails span:first-child {
+  overflow: hidden;
+  color: #4b5563;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scheduleDetails span:last-child {
+  color: #6b7280;
+  font-size: 9px;
+}
+
+.submissionProgress {
+  display: grid;
+  gap: 6px;
+  margin: 20px 4px 10px;
+}
+
+.progressLabels {
+  display: flex;
+  justify-content: space-between;
+  color: #4b5563;
+  font-size: 10px;
+}
+
+.progressTrack {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 10px;
+  background: #bdd9cb;
+}
+
+.progressTrack span {
+  display: block;
+  width: 60%;
+  height: 100%;
+  border-radius: inherit;
+  background: #e5f588;
+}
+
+.assignmentList {
+  gap: 4px;
+}
+
+.assignmentRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #e8fcf0;
+}
+
+.assignmentRow > div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.assignmentRow > div span {
+  overflow: hidden;
+  color: #4b5563;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assignmentRow small {
+  color: #6b7280;
+  font-size: 9px;
+}
+
+.dueDate {
+  color: #b45309;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.announcementList {
+  gap: 4px;
+}
+
+.announcementRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: #d5f5e6;
+}
+
+.announcementIcon {
+  display: grid;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  color: #6b7280;
+}
+
+.announcementCopy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: #4b5563;
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.announcementCopy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.announcementCopy small {
+  color: #6b7280;
+  font-size: 9px;
+}
+
+.performanceCard {
+  min-height: 260px;
+}
+
+.performanceHeading p {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 10px;
+}
+
+.chart {
+  overflow: hidden;
+  width: 100%;
+  height: 180px;
+  margin-top: 12px;
+}
+
+.lessonsCard {
+  grid-column: 1 / -1;
+}
+
+.lessonsCard h2 {
+  margin-bottom: 10px;
+}
+
+.tableScroller {
+  overflow-x: auto;
+}
+
+.lessonsTable {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  color: #6b7280;
+  font-size: 11px;
+  text-align: center;
+}
+
+.lessonsTable th,
+.lessonsTable td {
+  height: 36px;
+  padding: 4px 8px;
+  font-weight: 400;
+}
+
+.lessonsTable thead {
+  background: #e8fcf0;
+  color: #4b5563;
+}
+
+.downloadButton {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.paymentDone {
+  color: #4b8f70;
+}
+
+.paymentPending {
+  color: #dc2626;
+}
+
+@media (max-width: 1024px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .progressTrack span {
+    width: 10px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sideColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .dashboardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sideColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .performanceCard {
+    min-height: 0;
+  }
+
+  .chart {
+    height: 150px;
+  }
+}
+
+@media (max-width: 560px) {
+  .quickLinks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-content: start;
+    width: 366px;
+    max-width: 100%;
+    height: 80px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .quickLink {
+    overflow: hidden;
+    width: 100%;
+    min-height: 35px;
+    height: 35px;
+    padding: 0 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+    line-height: 20px;
+    text-overflow: ellipsis;
+  }
+
+  .academicGrid,
+  .sideColumn {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scheduleCard,
+  .assignmentsCard {
+    min-height: 0;
+  }
+
+  .summaryCard {
+    height: 98px;
+    min-height: 98px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .summaryGrid {
+    width: 366px;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .summaryLabel {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .summaryValue {
+    font-size: 24px;
+    line-height: 29px;
+  }
+
+  .summaryDetail {
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  .scheduleRow {
+    grid-template-columns: 44px minmax(0, 1fr);
+    min-height: 55px;
+  }
+
+  .scheduleRow time,
+  .scheduleDetails span:first-child {
+    font-size: 14px;
+  }
+
+  .scheduleDetails span:last-child {
+    font-size: 12px;
+  }
+
+  .sectionHeading h2,
+  .lessonsCard h2,
+  .performanceHeading h2 {
+    font-size: 19px;
+  }
+
+  .submissionProgress {
+    margin: 32px 4px 14px;
+  }
+
+  .progressLabels {
+    font-size: 13px;
+  }
+
+  .assignmentRow {
+    min-height: 44px;
+  }
+
+  .assignmentRow > div span {
+    font-size: 13px;
+  }
+
+  .assignmentRow small,
+  .dueDate {
+    font-size: 11px;
+  }
+
+  .announcementRow {
+    min-height: 50px;
+  }
+
+  .announcementCopy,
+  .announcementCopy small {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .performanceCard {
+    min-height: 260px;
+  }
+
+  .performanceHeading p {
+    font-size: 12px;
+  }
+
+  .chart {
+    height: 125px;
+    margin-top: 70px;
+  }
+
+  .tableScroller {
+    overflow-x: visible;
+  }
+
+  .lessonsTable {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 11px;
+  }
+
+  .lessonsTable th,
+  .lessonsTable td {
+    padding: 4px 2px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .lessonsTable th:nth-child(1),
+  .lessonsTable td:nth-child(1) {
+    width: 9%;
+  }
+
+  .lessonsTable th:nth-child(2),
+  .lessonsTable td:nth-child(2) {
+    width: 24%;
+  }
+
+  .lessonsTable th:nth-child(3),
+  .lessonsTable td:nth-child(3) {
+    width: 21%;
+  }
+
+  .lessonsTable th:nth-child(4),
+  .lessonsTable td:nth-child(4) {
+    width: 22%;
+  }
+
+  .lessonsTable th:nth-child(5),
+  .lessonsTable td:nth-child(5) {
+    width: 24%;
+  }
+}

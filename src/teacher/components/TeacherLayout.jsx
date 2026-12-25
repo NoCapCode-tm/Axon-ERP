@@ -229,7 +229,11 @@ function TeacherLayout() {
                       ? 'Exams'
                     : location.pathname === '/teacher/student-material'
                       ? 'Study Material'
-                      : 'Dashboard';
+                      : location.pathname === '/teacher/calendar'
+                        ? 'Calendar'
+                        : location.pathname === '/teacher/reports'
+                          ? 'Reports'
+                          : 'Dashboard';
 
   return (
     <div className={`${styles.app}${location.pathname === '/teacher/exams' ? ` ${styles.examsResponsiveLayout}` : ''}`}>
@@ -248,7 +252,6 @@ function TeacherLayout() {
               : location.pathname === '/teacher/study-profiles'
                 ? ''
                 : undefined}
-            showActionsOnMobile={location.pathname === '/teacher/settings'}
             hideSubtitleOnMobile={location.pathname === '/teacher/settings' || location.pathname === '/teacher/lms'}
             className={uploadResourcesOpen
               ? styles.uploadResourcesTopbar

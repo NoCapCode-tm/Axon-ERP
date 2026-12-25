@@ -214,6 +214,13 @@
   font: inherit;
   text-align: center;
   box-sizing: border-box;
+  -moz-appearance: textfield;
+}
+
+.markInput::-webkit-inner-spin-button,
+.markInput::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
 }
 
 .profileButton,
@@ -680,16 +687,6 @@
     font-size: 14px;
     line-height: 1;
     text-align: center;
-  }
-
-  .markInput {
-    -moz-appearance: textfield;
-  }
-
-  .markInput::-webkit-inner-spin-button,
-  .markInput::-webkit-outer-spin-button {
-    margin: 0;
-    -webkit-appearance: none;
   }
 
   .gradeValue {

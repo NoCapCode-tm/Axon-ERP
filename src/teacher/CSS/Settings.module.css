@@ -475,6 +475,34 @@
     padding-left: 8px;
   }
 
+  .tabs {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px;
+    border-radius: 30px;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 24px;
+    font-size: 14px;
+  }
+
   .panel {
     padding: 12px 10px;
   }
@@ -486,17 +514,8 @@
 
 @media (max-width: 560px) {
   .tabs {
-    display: flex;
-    min-height: 33px;
-    gap: 2px;
-    overflow-x: auto;
-    padding: 2px;
-  }
-
-  .tab {
-    flex: 0 0 auto;
-    padding: 0 9px;
-    font-size: 9px;
+    height: 44px;
+    min-height: 44px;
   }
 
   .photoControls {

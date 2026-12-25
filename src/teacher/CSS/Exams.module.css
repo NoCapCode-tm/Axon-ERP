@@ -244,8 +244,8 @@
 
   .iconAction {
     display: grid;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
     place-items: center;
     padding: 0;
     border: 0;
@@ -253,6 +253,12 @@
     color: #202733;
     background: #e5f588;
     cursor: pointer;
+  }
+
+  .iconAction svg {
+    display: block;
+    width: 44px;
+    height: 44px;
   }
 
   .iconAction:hover {
@@ -264,7 +270,7 @@
   .page {
     gap: 5px;
     min-height: calc(100vh - 112px);
-    padding: 0 8px 76px;
+    padding: 0 10px 76px;
   }
 
   .metrics {
@@ -273,57 +279,58 @@
   }
 
   .metricCard {
-    flex: 0 0 280px;
-    min-height: 120px;
+    flex: 0 0 250px;
+    min-height: 110px;
     align-content: space-between;
     gap: 0;
     padding: 10px 11px;
   }
 
   .metricLabel {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .metricValue {
-    font-size: 32px;
+    font-size: 31px;
   }
 
   .metricNote {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .panelHeader {
-    min-height: 48px;
-    padding: 5px 10px;
+    min-height: 78px;
+    padding: 8px 16px;
   }
 
   .panelHeader h2 {
-    font-size: 14px;
+    font-size: 20px;
   }
 
   .actionButton {
-    min-height: 25px;
-    padding: 0 7px;
-    font-size: 9px;
+    min-height: 35px;
+    padding: 0 10px;
+    font-size: 12px;
   }
 
   .examCards {
-    gap: 6px;
-    padding: 0 9px 10px;
+    gap: 8px;
+    padding: 0 16px 14px;
   }
 
   .examCard {
-    min-height: 58px;
+    min-height: 82px;
     gap: 5px;
-    padding: 6px 6px 6px 9px;
+    padding: 6px 9px 6px 9px;
+    border-radius: 9px;
   }
 
   .examCardDetails h3 {
-    font-size: 11px;
+    font-size: 16px;
   }
 
   .examCardDetails p {
-    font-size: 7px;
+    font-size: 12px;
   }
 
   .examCardActions {
@@ -331,13 +338,7 @@
   }
 
   .iconAction {
-    width: 31px;
-    height: 31px;
+    width: 44px;
+    height: 44px;
   }
-
-  .iconAction svg {
-    width: 14px;
-    height: 14px;
-  }
-
 }

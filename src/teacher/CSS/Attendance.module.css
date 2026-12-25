@@ -1111,3 +1111,49 @@
     font-size: 14px;
   }
 }
+
+@media (max-width: 560px) {
+  .pendingRow {
+    grid-template-columns: minmax(0, 1fr) 92px;
+    height: 56px;
+    min-height: 56px;
+    box-sizing: border-box;
+    border: 1px solid #e8fcf0;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .pendingRow > div {
+    padding-left: 9px;
+  }
+
+  .pendingRow > div span {
+    font-size: 16px;
+    line-height: 19px;
+  }
+
+  .pendingRow > div small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .pendingRow button {
+    width: 100%;
+    min-width: 92px;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0 7px 7px 0;
+    font-size: 12px;
+  }
+
+  .pendingRow .markButton {
+    background: #e5f588;
+  }
+
+  .pendingRow .markedButton {
+    background: #bdd9cb;
+  }
+}
