@@ -44,6 +44,9 @@ const SuperAdminNotification = React.lazy(
 const AdminDashboard = React.lazy(
   () => import("./admin/pages/Dashboard")
 );
+const AdminLogin = React.lazy(
+  () => import("./admin/pages/Adminlogin")
+);
 const AdminStudentDirectory = React.lazy(
   () => import("./admin/pages/StudentDirectory")
 );
@@ -189,7 +192,11 @@ function App() {
           {/* SCHOOL ADMIN ROUTES */}
           <Route
             path="/admin"
-            element={<Navigate to="/admin/dashboard" replace />}
+            element={<Navigate to="/admin/login" replace />}
+          />
+          <Route
+            path="/admin/login"
+            element={<AdminLogin />}
           />
           <Route
             path="/admin/dashboard"

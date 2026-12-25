@@ -3,16 +3,18 @@ import { ChevronDown, CircleAlert, CirclePlus, Pencil, ThumbsUp, Trash2 } from '
 import Sidebar from '../components/Sidebar';
 import Topbar from '../components/Topbar';
 import styles from '../CSS/AcademicStructure.module.css';
+import axios from "axios"
+import {toast} from "react-toastify"
 
 /* ---------- dummy data (replace with API data) ---------- */
 
 const tabs = ['Academic Year', 'Class', 'Section', 'Subject', 'Teacher'];
 
-const initialYears = [
-  { id: 1, name: '2025-2026', start: '2025-04-01', end: '2026-03-31', active: false },
-  { id: 2, name: '2024-2025', start: '2024-04-01', end: '2025-03-31', active: false },
-  { id: 3, name: '2023-2024', start: '2023-04-01', end: '2024-03-31', active: false },
-];
+// const initialYears = [
+//   { id: 1, name: '2025-2026', start: '2025-04-01', end: '2026-03-31', active: false },
+//   { id: 2, name: '2024-2025', start: '2024-04-01', end: '2025-03-31', active: false },
+//   { id: 3, name: '2023-2024', start: '2023-04-01', end: '2024-03-31', active: false },
+// ];
 
 const initialClasses = Array.from({ length: 10 }, (_, i) => ({
   id: i + 1,
@@ -83,7 +85,7 @@ function IconButton({ label, onClick, children }) {
 
 function Status({ active }) {
   return (
-    <span className={active ? styles.statusActive : styles.statusInactive}>
+    <span className={active === true? styles.statusActive : styles.statusInactive}>
       {active ? 'Active' : 'Inactive'}
     </span>
   );
@@ -174,19 +176,34 @@ function Modal({ title, submitLabel, insets, error, onCancel, onSubmit, children
 function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.start || !form.end) return setError('Fill in all fields.');
-    if (form.end <= form.start) return setError('End date must be after the start date.');
-    return onSave({ ...form, name: form.name.trim() });
+
+    if (!form.name.trim() || !form.start || !form.end) {
+      return setError('Fill in all fields.');
+    }
+    if (form.end <= form.start) {
+      return setError('End date must be after the start date.');
+    }
+
+    setError('');
+    setSaving(true);
+    try {
+      await onSave({ ...form, name: form.name.trim() });
+    } catch (err) {
+      setError(err.response?.data?.message || err.message || 'Unable to save academic year.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <Modal
       title={isEdit ? 'Edit academic year' : 'Add new academic year'}
-      submitLabel={isEdit ? 'Save Year' : 'Add Year'}
+      submitLabel={saving ? 'Saving...' : isEdit ? 'Save Year' : 'Add Year'}
       insets={insets}
       error={error}
       onCancel={onCancel}
@@ -204,7 +221,6 @@ function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
     </Modal>
   );
 }
-
 function ClassModal({ initial, isEdit, editingId, yearNames, classes, insets, onCancel, onSave }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
@@ -505,6 +521,7 @@ function ListSection({ title, addLabel, onAdd, columns, rows, onEdit, onDelete }
 /* ---------- tabs ---------- */
 
 function AcademicYearTab({ years, onAdd, onEdit, onDelete }) {
+  
   if (years.length === 0) {
     return (
       <div className={styles.card}>
@@ -519,12 +536,12 @@ function AcademicYearTab({ years, onAdd, onEdit, onDelete }) {
   }
 
   const rows = years.map((y) => ({
-    id: y.id,
+    id: y.academic_year_id,
     item: y,
-    label: y.name,
-    cells: [y.name, <Status key="s" active={y.active} />],
-    cardTitle: y.name,
-    cardMeta: <Status active={y.active} />,
+    label: y?.academic_year_name,
+    cells: [y?.academic_year_name, <Status key="s" active={y?.is_active} />],
+    cardTitle: y?.academic_year_name,
+    cardMeta: <Status active={y?.is_active} />,
   }));
 
   return (
@@ -710,7 +727,7 @@ function TeacherTab({ assignments, subjects, onAdd, onEdit, onDelete }) {
 export default function AcademicStructure() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState(tabs[0]);
-  const [years, setYears] = useState(initialYears);
+  const [year, setYear] = useState([]);
   const [classes, setClasses] = useState(initialClasses);
   const [sections, setSections] = useState(initialSections);
   const [subjects, setSubjects] = useState(initialSubjects);
@@ -727,6 +744,29 @@ export default function AcademicStructure() {
     return () => clearTimeout(t);
   }, [toast]);
 
+  const fetchAcademicYears = async () => {
+    try {
+      const response = await axios.get(
+        'http://localhost:5000/api/v1/admin/getacademicyear',
+        { withCredentials: true }
+      );
+
+      const academicYears = response.data?.message;
+      setYear(Array.isArray(academicYears) ? academicYears : []);
+    } catch (error) {
+      console.error('Failed to fetch academic years:', error);
+      showToast(
+        error.response?.data?.data || 'Unable to load academic years.',
+        true
+      );
+      setYear([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchAcademicYears();
+  }, []);
+
   const openModal = (type, item = null) => {
     setInsets(getOverlayInsets(document.querySelector('main header')));
     setModal({ type, item });
@@ -741,28 +781,75 @@ export default function AcademicStructure() {
 
   /* years */
 
-  const saveYear = (values) => {
+  const saveYear = async (values) => {
     const editing = modal.item;
-    if (editing) {
-      setYears((list) => list.map((y) => (y.id === editing.id ? { ...y, ...values } : y)));
-      // keep classes linked if the year was renamed
-      setClasses((list) => list.map((c) => (c.year === editing.name ? { ...c, year: values.name } : c)));
-      showToast(`Academic Year ${values.name} has been updated successfully`);
-    } else {
-      setYears((list) => [...list, { id: Date.now(), active: false, ...values }]);
-      showToast(`New Academic Year ${values.name} has been added successfully`);
+
+    try {
+      if (editing) {
+        await axios.post(
+          `http://localhost:5000/api/v1/admin/updateacademicyear/${editing.academic_year_id}`,
+          {
+            name: values.name,
+            start: values.start,
+            end: values.end,
+            active: editing.is_active,
+          },
+          { withCredentials: true }
+        );
+
+        showToast(`Academic Year ${values.name} has been updated successfully`);
+      } else {
+        await axios.post(
+          'http://localhost:5000/api/v1/admin/createacademicyear',
+          {
+            name: values.name,
+            start: values.start,
+            end: values.end,
+            active: true,
+          },
+          { withCredentials: true }
+        );
+
+        showToast(`New Academic Year ${values.name} has been added successfully`);
+      }
+
+      await fetchAcademicYears();
+      closeModal();
+    } catch (error) {
+      console.error('Failed to save academic year:', error);
+      showToast(
+        error.response?.data?.message || 'Unable to save academic year.',
+        true
+      );
+      throw error;
     }
-    closeModal();
   };
 
-  const deleteYear = (year) => {
-    if (classes.some((c) => c.year === year.name)) {
-      showToast(`Remove the classes in ${year.name} before deleting it`, true);
+  const deleteYear = async (academicYear) => {
+    const yearName = academicYear.academic_year_name;
+
+    if (classes.some((c) => c.year === yearName)) {
+      showToast(`Remove the classes in ${yearName} before deleting it`, true);
       return;
     }
-    setYears((list) => list.filter((y) => y.id !== year.id));
-  };
 
+    try {
+      await axios.post(
+        `http://localhost:5000/api/v1/admin/deleteacademicyear/${academicYear.academic_year_id}`,
+        {},
+        { withCredentials: true }
+      );
+
+      showToast(`Academic Year ${yearName} has been deleted successfully`);
+      await fetchAcademicYears();
+    } catch (error) {
+      console.error('Failed to delete academic year:', error);
+      showToast(
+        error.response?.data?.message || 'Unable to delete academic year.',
+        true
+      );
+    }
+  };
   /* classes */
 
   const saveClass = (values) => {
@@ -847,7 +934,7 @@ export default function AcademicStructure() {
 
   /* derived values */
 
-  const yearNames = years.map((y) => y.name).sort().reverse(); // newest first
+  const yearNames = (Array.isArray(year) ? year : []).map((y) => y?.academic_year_name).filter(Boolean).sort().reverse(); // newest first
   const latestYear = yearNames[0] ?? '';
 
   // if classes span several years, show the year so same-named classes are not confusing
@@ -881,7 +968,7 @@ export default function AcademicStructure() {
       <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
 
       <main className={styles.page}>
-        <Topbar title="Academic structure" subtitle="Academic Year 2025 - 26" onMenuClick={() => setMenuOpen(true)} />
+        <Topbar title="Academic structure" subtitle={`Academic Year ${year.find((y) => y.is_active)?.academic_year_name || latestYear || "Not set"}`} onMenuClick={() => setMenuOpen(true)} />
 
         <div className={styles.tabs} role="tablist" aria-label="Academic structure sections">
           {tabs.map((t) => (
@@ -900,7 +987,7 @@ export default function AcademicStructure() {
 
         {tab === 'Academic Year' && (
           <AcademicYearTab
-            years={years}
+            years={year}
             onAdd={() => openModal('year')}
             onEdit={(y) => openModal('year', y)}
             onDelete={deleteYear}
@@ -950,7 +1037,15 @@ export default function AcademicStructure() {
 
       {modal?.type === 'year' && (
         <YearModal
-          initial={modal.item ? { name: modal.item.name, start: modal.item.start, end: modal.item.end } : emptyYearForm}
+          initial={
+            modal.item
+              ? {
+                  name: modal.item.academic_year_name || '',
+                  start: modal.item.startes_at ? String(modal.item.startes_at).slice(0, 10) : '',
+                  end: modal.item.end_at ? String(modal.item.end_at).slice(0, 10) : '',
+                }
+              : emptyYearForm
+          }
           isEdit={Boolean(modal.item)}
           insets={insets}
           onCancel={closeModal}
