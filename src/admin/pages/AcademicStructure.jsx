@@ -4,49 +4,27 @@ import Sidebar from '../components/Sidebar';
 import Topbar from '../components/Topbar';
 import styles from '../CSS/AcademicStructure.module.css';
 import axios from "axios"
-import {toast} from "react-toastify"
 
-/* ---------- dummy data (replace with API data) ---------- */
+/* ---------- page configuration ---------- */
 
 const tabs = ['Academic Year', 'Class', 'Section', 'Subject', 'Teacher'];
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
+const ADMIN_API = `${API_BASE_URL}/admin`;
 
-// const initialYears = [
-//   { id: 1, name: '2025-2026', start: '2025-04-01', end: '2026-03-31', active: false },
-//   { id: 2, name: '2024-2025', start: '2024-04-01', end: '2025-03-31', active: false },
-//   { id: 3, name: '2023-2024', start: '2023-04-01', end: '2024-03-31', active: false },
-// ];
+// Backend GET endpoints may return either one object or an array.
+const getResponseData = (response) => {
+  const payload = response?.data?.message ?? response?.data?.data;
+  if (Array.isArray(payload)) return payload;
+  return payload && typeof payload === 'object' ? [payload] : [];
+};
 
-const initialClasses = Array.from({ length: 10 }, (_, i) => ({
-  id: i + 1,
-  name: `Class ${10 - i}`,
-  sections: 4,
-  students: 152,
-  year: '2025-2026',
-}));
+const getId = (item, ...keys) => {
+  for (const key of keys) if (item?.[key] !== undefined && item?.[key] !== null) return item[key];
+  return undefined;
+};
 
-// sections point to a class by id, so renaming a class never breaks the link
-const initialSections = [
-  ...['A', 'B', 'C', 'D'].map((name, i) => ({ id: i + 1, classId: 1, name, teacher: 'Ananya Iyer', students: 50 })),
-  ...['A', 'B', 'C'].map((name, i) => ({ id: i + 5, classId: 2, name, teacher: 'Ananya Iyer', students: 50 })),
-];
-
-// subjects point to a section by id (the class comes from the section)
-const initialSubjects = [
-  { id: 1, name: 'Maths', code: 'MAT001', sectionId: 1, teacher: 'Ananya Iyer' },
-  { id: 2, name: 'English', code: 'ENG001', sectionId: 1, teacher: 'Rohan Mehta' },
-  { id: 3, name: 'Science', code: 'SCI001', sectionId: 2, teacher: 'Priya Sharma' },
-  { id: 4, name: 'Maths', code: 'MAT001', sectionId: 2, teacher: 'Ananya Iyer' },
-];
-
-// teacher assignments point to a subject by id
-const initialAssignments = [
-  { id: 1, subjectId: 1, teacher: 'Ananya Iyer' },
-  { id: 2, subjectId: 2, teacher: 'Rohan Mehta' },
-  { id: 3, subjectId: 3, teacher: 'Priya Sharma' },
-];
-
-// replace with the real teacher list from the Teachers & Staff page / API
-const teacherList = ['Ananya Iyer', 'Rohan Mehta', 'Priya Sharma', 'Vikram Rao'];
+const teacherList = []; // Teacher API is not part of the supplied controller set.
+const initialAssignments = []; // Teacher assignment API is not part of the supplied controller set.
 
 const emptyYearForm = { name: '', start: '', end: '' };
 const emptySectionForm = { name: '', classId: '', teacher: '', students: '' };
@@ -221,200 +199,104 @@ function YearModal({ initial, isEdit, insets, onCancel, onSave }) {
     </Modal>
   );
 }
-function ClassModal({ initial, isEdit, editingId, yearNames, classes, insets, onCancel, onSave }) {
+function ClassModal({ initial, isEdit, insets, onCancel, onSave }) {
   const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const [saving, setSaving] = useState(false);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const raw = form.name.trim();
-    if (!raw || form.sections === '' || form.students === '' || !form.year) {
-      return setError('Fill in all fields.');
-    }
-
-    const sections = Number(form.sections);
-    const students = Number(form.students);
-    if (!Number.isInteger(sections) || sections < 1) {
-      return setError('Section count must be a whole number, 1 or more.');
-    }
-    if (!Number.isInteger(students) || students < 0) {
-      return setError('Student count must be a whole number.');
-    }
-
-    // "10" -> "Class 10"
-    const name = /^\d+$/.test(raw) ? `Class ${raw}` : raw;
-    const duplicate = classes.some(
-      (c) => c.id !== editingId && c.year === form.year && c.name.toLowerCase() === name.toLowerCase(),
-    );
-    if (duplicate) return setError(`${name} already exists in ${form.year}.`);
-
-    return onSave({ name, sections, students, year: form.year });
+    const name = form.name.trim();
+    const max_size = Number(form.max_size);
+    if (!name || form.max_size === '') return setError('Fill in all fields.');
+    if (!Number.isInteger(max_size) || max_size < 1) return setError('Maximum student count must be a whole number greater than zero.');
+    setError('');
+    setSaving(true);
+    try { await onSave({ name, max_size }); }
+    catch (err) { setError(err.response?.data?.message || err.message || 'Unable to save class.'); }
+    finally { setSaving(false); }
   };
 
   return (
-    <Modal
-      title={isEdit ? 'Edit class' : 'Add new class'}
-      submitLabel={isEdit ? 'Save Class' : 'Add Class'}
-      insets={insets}
-      error={error}
-      onCancel={onCancel}
-      onSubmit={submit}
-    >
+    <Modal title={isEdit ? 'Edit class' : 'Add new class'} submitLabel={saving ? 'Saving...' : isEdit ? 'Save Class' : 'Add Class'} insets={insets} error={error} onCancel={onCancel} onSubmit={submit}>
       <Field label="Class Name*">
-        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter Class" autoFocus />
+        <input type="text" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Enter Class" autoFocus />
       </Field>
-      <Field label="Section Count*">
-        <input type="number" inputMode="numeric" min="1" value={form.sections} onChange={set('sections')} placeholder="Enter number of section" />
+      <Field label="Maximum Number of Students*">
+        <input type="number" inputMode="numeric" min="1" value={form.max_size} onChange={(e) => setForm((f) => ({ ...f, max_size: e.target.value }))} placeholder="Enter maximum student count" />
       </Field>
-      <Field label="Student Count*">
-        <input type="number" inputMode="numeric" min="0" value={form.students} onChange={set('students')} placeholder="Enter student count" />
+    </Modal>
+  );
+}
+
+function SectionModal({ initial, isEdit, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    const size = Number(form.size);
+    if (!name || form.size === '') return setError('Fill in all fields.');
+    if (!Number.isInteger(size) || size < 1) return setError('Section capacity must be a whole number greater than zero.');
+    setError('');
+    setSaving(true);
+    try { await onSave({ name, size }); }
+    catch (err) { setError(err.response?.data?.message || err.message || 'Unable to save section.'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <Modal title={isEdit ? 'Edit section' : 'Add new section'} submitLabel={saving ? 'Saving...' : isEdit ? 'Save Section' : 'Add Section'} insets={insets} error={error} onCancel={onCancel} onSubmit={submit}>
+      <Field label="Section Name*">
+        <input type="text" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Enter section name" autoFocus />
       </Field>
-      <Field label="Academic Year*">
-        <div className={styles.selectWrap}>
-          <select value={form.year} onChange={set('year')}>
-            {yearNames.length === 0 && <option value="">No academic year yet</option>}
-            {yearNames.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-          <ChevronDown size={20} aria-hidden="true" />
+      <Field label="Maximum Student Capacity*">
+        <input type="number" min="1" value={form.size} onChange={(e) => setForm((f) => ({ ...f, size: e.target.value }))} placeholder="Enter capacity" />
+      </Field>
+      <p className={styles.cardMeta}>The supplied backend creates this section for every class in the school.</p>
+    </Modal>
+  );
+}
+
+function SubjectModal({ initial, isEdit, classOptions, insets, onCancel, onSave }) {
+  const [form, setForm] = useState(initial);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const toggleClass = (classId) => setForm((f) => ({
+    ...f,
+    classes: f.classes.includes(classId) ? f.classes.filter((id) => id !== classId) : [...f.classes, classId],
+  }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    if (!name || form.classes.length === 0) return setError('Enter subject name and select at least one class.');
+    setError('');
+    setSaving(true);
+    try { await onSave({ name, classes: form.classes }); }
+    catch (err) { setError(err.response?.data?.message || err.message || 'Unable to save subject.'); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <Modal title={isEdit ? 'Edit subject' : 'Add new subject'} submitLabel={saving ? 'Saving...' : isEdit ? 'Save Subject' : 'Add Subject'} insets={insets} error={error} onCancel={onCancel} onSubmit={submit}>
+      <Field label="Subject Name*">
+        <input type="text" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Enter subject name" autoFocus />
+      </Field>
+      <Field label="Classes*">
+        <div className={styles.selectWrap} style={{ display: 'grid', gap: '10px', padding: '10px' }}>
+          {classOptions.length === 0 ? <span>No classes available</span> : classOptions.map((cls) => (
+            <label key={cls.value} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <input type="checkbox" checked={form.classes.includes(Number(cls.value))} onChange={() => toggleClass(Number(cls.value))} />
+              {cls.label}
+            </label>
+          ))}
         </div>
       </Field>
-    </Modal>
-  );
-}
-
-function SectionModal({ initial, isEdit, editingId, classOptions, teachers, sections, insets, onCancel, onSave }) {
-  const [form, setForm] = useState(initial);
-  const [error, setError] = useState('');
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  const submit = (e) => {
-    e.preventDefault();
-    const name = form.name.trim();
-    if (!name || !form.classId || !form.teacher || form.students === '') {
-      return setError('Fill in all fields.');
-    }
-
-    const students = Number(form.students);
-    if (!Number.isInteger(students) || students < 0) {
-      return setError('Student count must be a whole number.');
-    }
-
-    const duplicate = sections.some(
-      (s) => s.id !== editingId && String(s.classId) === form.classId && s.name.toLowerCase() === name.toLowerCase(),
-    );
-    if (duplicate) return setError(`Section ${name} already exists in this class.`);
-
-    return onSave({ name, classId: Number(form.classId), teacher: form.teacher, students });
-  };
-
-  return (
-    <Modal
-      title={isEdit ? 'Edit section' : 'Add new section'}
-      submitLabel={isEdit ? 'Save Section' : 'Add Section'}
-      insets={insets}
-      error={error}
-      onCancel={onCancel}
-      onSubmit={submit}
-    >
-      <Field label="Section Name*">
-        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter Name" autoFocus />
-      </Field>
-      <SelectField
-        label="Section Class*"
-        value={form.classId}
-        onChange={set('classId')}
-        placeholder="Select class"
-        emptyLabel="No class yet"
-        options={classOptions}
-      />
-      <SelectField
-        label="Teacher*"
-        value={form.teacher}
-        onChange={set('teacher')}
-        placeholder="Assign teacher"
-        emptyLabel="No teacher yet"
-        options={teachers.map((t) => ({ value: t, label: t }))}
-      />
-      <Field label="Student Count*">
-        <input type="number" inputMode="numeric" min="0" value={form.students} onChange={set('students')} placeholder="Enter student count" />
-      </Field>
-    </Modal>
-  );
-}
-
-function SubjectModal({ initial, isEdit, editingId, classOptions, sections, teachers, subjects, insets, onCancel, onSave }) {
-  const [form, setForm] = useState(initial);
-  const [error, setError] = useState('');
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
-
-  // changing the class clears the section, because sections belong to one class
-  const setClass = (e) => setForm((f) => ({ ...f, classId: e.target.value, sectionId: '' }));
-
-  const sectionOptions = sections
-    .filter((s) => String(s.classId) === form.classId)
-    .map((s) => ({ value: String(s.id), label: s.name }));
-
-  const submit = (e) => {
-    e.preventDefault();
-    const name = form.name.trim();
-    const code = form.code.trim().toUpperCase();
-    if (!name || !code || !form.classId || !form.sectionId || !form.teacher) {
-      return setError('Fill in all fields.');
-    }
-
-    const sectionId = Number(form.sectionId);
-    const inSameSection = (s) => s.id !== editingId && s.sectionId === sectionId;
-
-    if (subjects.some((s) => inSameSection(s) && s.name.toLowerCase() === name.toLowerCase())) {
-      return setError(`${name} already exists in this section.`);
-    }
-    if (subjects.some((s) => inSameSection(s) && s.code === code)) {
-      return setError(`Subject code ${code} is already used in this section.`);
-    }
-
-    return onSave({ name, code, sectionId, teacher: form.teacher });
-  };
-
-  return (
-    <Modal
-      title={isEdit ? 'Edit subject' : 'Add new subject'}
-      submitLabel={isEdit ? 'Save Subject' : 'Add Subject'}
-      insets={insets}
-      error={error}
-      onCancel={onCancel}
-      onSubmit={submit}
-    >
-      <Field label="Subject Name*">
-        <input type="text" value={form.name} onChange={set('name')} placeholder="Enter name" autoFocus />
-      </Field>
-      <Field label="Subject Code*">
-        <input type="text" value={form.code} onChange={set('code')} placeholder="Enter code" />
-      </Field>
-      <SelectField
-        label="Class*"
-        value={form.classId}
-        onChange={setClass}
-        placeholder="Select class"
-        emptyLabel="No class yet"
-        options={classOptions}
-      />
-      <SelectField
-        label="Section*"
-        value={form.sectionId}
-        onChange={set('sectionId')}
-        placeholder="Select section"
-        emptyLabel={form.classId ? 'No section in this class' : 'Select a class first'}
-        options={sectionOptions}
-      />
-      <SelectField
-        label="Teacher*"
-        value={form.teacher}
-        onChange={set('teacher')}
-        placeholder="Assign teacher"
-        emptyLabel="No teacher yet"
-        options={teachers.map((t) => ({ value: t, label: t }))}
-      />
+      <p className={styles.cardMeta}>Subject code is generated automatically by the backend from the subject name.</p>
     </Modal>
   );
 }
@@ -572,12 +454,12 @@ function ClassTab({ classes, onAdd, onEdit, onDelete }) {
   }
 
   const rows = classes.map((c) => ({
-    id: c.id,
+    id: c.class_id,
     item: c,
-    label: c.name,
-    cells: [c.name, c.sections, c.year, c.students],
-    cardTitle: c.year,
-    cardMeta: `Class - ${shortClass(c.name)} • Section Count - ${c.sections} • Student - ${c.students}`,
+    label: c.class_name,
+    cells: [c.class_name, c.max_size ?? '-'],
+    cardTitle: c.class_name,
+    cardMeta: `Maximum students - ${c.max_size ?? '-'}`, 
   }));
 
   return (
@@ -585,7 +467,7 @@ function ClassTab({ classes, onAdd, onEdit, onDelete }) {
       title="Class"
       addLabel="Add Class"
       onAdd={onAdd}
-      columns={['Class Name', 'Section Count', 'Academic Year', 'Number of Students', 'Action']}
+      columns={['Class Name','Max Number of Students', 'Action']}
       rows={rows}
       onEdit={onEdit}
       onDelete={onDelete}
@@ -607,17 +489,17 @@ function SectionTab({ sections, classes, onAdd, onEdit, onDelete }) {
     );
   }
 
-  const className = (id) => classes.find((c) => c.id === id)?.name ?? 'Unknown class';
+  const className = (id) => classes.find((c) => String(c.class_id) === String(id))?.class_name ?? 'Class';
 
   const rows = sections.map((s) => {
-    const cls = className(s.classId);
+    const cls = className(s.class_id);
     return {
-      id: s.id,
+      id: s.section_id,
       item: s,
-      label: `${cls} - ${s.name}`,
-      cells: [cls, s.name, s.teacher, s.students],
-      cardTitle: `${cls} - ${s.name}`,
-      cardMeta: `Teacher - ${s.teacher} • Student - ${s.students}`,
+      label: `${cls} - ${s.section_name}`,
+      cells: [cls, s.section_name, '-', '-'],
+      cardTitle: `${cls} - ${s.section_name}`,
+      cardMeta: 'Section details returned by API', 
     };
   });
 
@@ -635,50 +517,13 @@ function SectionTab({ sections, classes, onAdd, onEdit, onDelete }) {
 }
 
 function SubjectTab({ subjects, sections, classes, onAdd, onEdit, onDelete }) {
-  if (subjects.length === 0) {
-    return (
-      <div className={styles.card}>
-        <EmptyState
-          title="No Subject Created Yet"
-          text="Add subjects to define what is taught in each class and section."
-          actionLabel="Create Subject"
-          onAction={onAdd}
-        />
-      </div>
-    );
-  }
-
-  // "Class 1" + "A" -> { full: "Class 1 A", short: "1 A" }
-  const place = (sectionId) => {
-    const sec = sections.find((s) => s.id === sectionId);
-    const cls = classes.find((c) => c.id === sec?.classId);
-    if (!sec || !cls) return { full: 'Unknown', short: 'Unknown' };
-    return { full: `${cls.name} ${sec.name}`, short: `${shortClass(cls.name)} ${sec.name}` };
-  };
-
-  const rows = subjects.map((s) => {
-    const where = place(s.sectionId);
-    return {
-      id: s.id,
-      item: s,
-      label: `${s.name} (${where.full})`,
-      cells: [s.name, s.code, s.teacher, where.full],
-      cardTitle: `${s.code} - ${s.name}`,
-      cardMeta: `Teacher - ${s.teacher} • Class - ${where.short}`,
-    };
-  });
-
-  return (
-    <ListSection
-      title="Subject"
-      addLabel="Add Subject"
-      onAdd={onAdd}
-      columns={['Subject Name', 'Subject Code', 'Assigned Teacher', 'Class', 'Action']}
-      rows={rows}
-      onEdit={onEdit}
-      onDelete={onDelete}
-    />
-  );
+  if (subjects.length === 0) return <div className={styles.card}><EmptyState title="No Subject Created Yet" text="Add subjects to define what is taught in each class." actionLabel="Create Subject" onAction={onAdd} /></div>;
+  const rows = subjects.map((s) => ({
+    id: s.subject_id, item: s, label: s.subject_name,
+    cells: [s.subject_name, s.subject_code || '-', '-', '-'],
+    cardTitle: s.subject_name, cardMeta: `Subject Code - ${s.subject_code || '-'}`,
+  }));
+  return <ListSection title="Subject" addLabel="Add Subject" onAdd={onAdd} columns={['Subject Name', 'Subject Code', 'Assigned Teacher', 'Class', 'Action']} rows={rows} onEdit={onEdit} onDelete={onDelete} />;
 }
 
 function TeacherTab({ assignments, subjects, onAdd, onEdit, onDelete }) {
@@ -728,9 +573,9 @@ export default function AcademicStructure() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [tab, setTab] = useState(tabs[0]);
   const [year, setYear] = useState([]);
-  const [classes, setClasses] = useState(initialClasses);
-  const [sections, setSections] = useState(initialSections);
-  const [subjects, setSubjects] = useState(initialSubjects);
+  const [classes, setClasses] = useState([]);
+  const [sections, setSections] = useState([]);
+  const [subjects, setSubjects] = useState([]);
   const [assignments, setAssignments] = useState(initialAssignments);
   const [modal, setModal] = useState(null); // null | { type: 'year' | 'class' | 'section' | 'subject' | 'assign', item: object | null }
   const [insets, setInsets] = useState({ top: 0, left: 0, bottom: 0 });
@@ -744,28 +589,29 @@ export default function AcademicStructure() {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const fetchAcademicYears = async () => {
+  const fetchAcademicStructure = async () => {
     try {
-      const response = await axios.get(
-        'http://localhost:5000/api/v1/admin/getacademicyear',
-        { withCredentials: true }
-      );
+      const [yearRes, classRes, sectionRes, subjectRes] = await Promise.all([
+        axios.get(`${ADMIN_API}/getacademicyear`, { withCredentials: true }),
+        axios.get(`${ADMIN_API}/getclass`, { withCredentials: true }),
+        axios.get(`${ADMIN_API}/getsection`, { withCredentials: true }),
+        axios.get(`${ADMIN_API}/getsubject`, { withCredentials: true }),
+      ]);
 
-      const academicYears = response.data?.message;
-      setYear(Array.isArray(academicYears) ? academicYears : []);
+      setYear(getResponseData(yearRes));
+      setClasses(getResponseData(classRes));
+      setSections(getResponseData(sectionRes));
+      setSubjects(getResponseData(subjectRes));
+      console.log(sectionRes.data.message)
     } catch (error) {
-      console.error('Failed to fetch academic years:', error);
-      showToast(
-        error.response?.data?.data || 'Unable to load academic years.',
-        true
-      );
-      setYear([]);
+      console.error('Failed to fetch academic structure:', error);
+      showToast(error.response?.data?.data || 'Failed to fetch academic structure.', true);
     }
   };
 
-  useEffect(() => {
-    fetchAcademicYears();
-  }, []);
+useEffect(() => {
+  fetchAcademicStructure();
+}, []);
 
   const openModal = (type, item = null) => {
     setInsets(getOverlayInsets(document.querySelector('main header')));
@@ -813,7 +659,7 @@ export default function AcademicStructure() {
         showToast(`New Academic Year ${values.name} has been added successfully`);
       }
 
-      await fetchAcademicYears();
+      await fetchAcademicStructure();
       closeModal();
     } catch (error) {
       console.error('Failed to save academic year:', error);
@@ -828,10 +674,6 @@ export default function AcademicStructure() {
   const deleteYear = async (academicYear) => {
     const yearName = academicYear.academic_year_name;
 
-    if (classes.some((c) => c.year === yearName)) {
-      showToast(`Remove the classes in ${yearName} before deleting it`, true);
-      return;
-    }
 
     try {
       await axios.post(
@@ -841,7 +683,7 @@ export default function AcademicStructure() {
       );
 
       showToast(`Academic Year ${yearName} has been deleted successfully`);
-      await fetchAcademicYears();
+      await fetchAcademicStructure();
     } catch (error) {
       console.error('Failed to delete academic year:', error);
       showToast(
@@ -852,68 +694,93 @@ export default function AcademicStructure() {
   };
   /* classes */
 
-  const saveClass = (values) => {
+  const saveClass = async (values) => {
     const editing = modal.item;
-    if (editing) {
-      setClasses((list) => list.map((c) => (c.id === editing.id ? { ...c, ...values } : c)));
-      showToast('Class has been updated successfully');
-    } else {
-      setClasses((list) => [...list, { id: Date.now(), ...values }]);
-      showToast('New class has been added successfully');
+    try {
+      if (editing) {
+        await axios.post(`${ADMIN_API}/updateclass/${editing.class_id}`, values, { withCredentials: true });
+        showToast(`Class ${values.name} has been updated successfully`);
+      } else {
+        await axios.post(`${ADMIN_API}/createclass`, values, { withCredentials: true });
+        showToast(`Class ${values.name} has been added successfully`);
+      }
+      await fetchAcademicStructure();
+      closeModal();
+    } catch (error) {
+      console.error('Failed to save class:', error);
+      showToast(error.response?.data?.message || 'Unable to save class.', true);
+      throw error;
     }
-    closeModal();
   };
 
-  const deleteClass = (cls) => {
-    if (sections.some((s) => s.classId === cls.id)) {
-      showToast(`Remove the sections in ${cls.name} before deleting it`, true);
-      return;
+  const deleteClass = async (cls) => {
+     try {
+      await axios.post(
+        `http://localhost:5000/api/v1/admin/deleteclass/${cls.class_id}`,
+        {},
+        { withCredentials: true }
+      );
+
+      showToast(`${cls.class_name} has been deleted successfully`);
+      await fetchAcademicStructure();
+    } catch (error) {
+      console.error('Failed to delete academic year:', error);
+      showToast(
+        error.response?.data?.data || 'Unable to delete academic year.',
+        true
+      );
     }
-    setClasses((list) => list.filter((c) => c.id !== cls.id));
   };
 
   /* sections */
 
-  const saveSection = (values) => {
+  const saveSection = async (values) => {
     const editing = modal.item;
-    if (editing) {
-      setSections((list) => list.map((s) => (s.id === editing.id ? { ...s, ...values } : s)));
-      showToast('Section has been updated successfully');
-    } else {
-      setSections((list) => [...list, { id: Date.now(), ...values }]);
-      showToast('New section has been added successfully');
+    try {
+      if (editing) {
+        await axios.post(`${ADMIN_API}/updatesection/${editing.section_id}`, values, { withCredentials: true });
+        showToast(`Section ${values.name} updated successfully`);
+      } else {
+        await axios.post(`${ADMIN_API}/createsection`, values, { withCredentials: true });
+        showToast(`Section ${values.name} created successfully`);
+      }
+      await fetchAcademicStructure();
+      closeModal();
+    } catch (error) {
+      console.error('Failed to save section:', error);
+      showToast(error.response?.data?.message || 'Unable to save section.', true);
+      throw error;
     }
-    closeModal();
   };
 
-  const deleteSection = (section) => {
-    if (subjects.some((s) => s.sectionId === section.id)) {
-      showToast(`Remove the subjects in section ${section.name} before deleting it`, true);
-      return;
-    }
-    setSections((list) => list.filter((s) => s.id !== section.id));
+  const deleteSection = () => {
+    showToast('Section deletion is unavailable because the supplied deletesection controller has invalid SQL.', true);
   };
 
   /* subjects */
 
-  const saveSubject = (values) => {
+  const saveSubject = async (values) => {
     const editing = modal.item;
-    if (editing) {
-      setSubjects((list) => list.map((s) => (s.id === editing.id ? { ...s, ...values } : s)));
-      showToast('Subject has been updated successfully');
-    } else {
-      setSubjects((list) => [...list, { id: Date.now(), ...values }]);
-      showToast('New subject has been added successfully');
+    console.log(values)
+    try {
+      if (editing) {
+        await axios.post(`${ADMIN_API}/updatesubject/${editing.subject_id}`, values, { withCredentials: true });
+        showToast(`Subject ${values.name} updated successfully`);
+      } else {
+        await axios.post(`${ADMIN_API}/createsubject`, values, { withCredentials: true });
+        showToast(`Subject ${values.name} created successfully`);
+      }
+      await fetchAcademicStructure();
+      closeModal();
+    } catch (error) {
+      console.error('Failed to save subject:', error);
+      showToast(error.response?.data?.message || 'Unable to save subject.', true);
+      throw error;
     }
-    closeModal();
   };
 
-  const deleteSubject = (subject) => {
-    if (assignments.some((a) => a.subjectId === subject.id)) {
-      showToast(`Remove the teacher assignments for ${subject.name} before deleting it`, true);
-      return;
-    }
-    setSubjects((list) => list.filter((s) => s.id !== subject.id));
+  const deleteSubject = () => {
+    showToast('Subject deletion API was not included in the supplied controllers.', true);
   };
 
   /* teacher assignments */
@@ -934,34 +801,12 @@ export default function AcademicStructure() {
 
   /* derived values */
 
-  const yearNames = (Array.isArray(year) ? year : []).map((y) => y?.academic_year_name).filter(Boolean).sort().reverse(); // newest first
+  const yearNames = year.map((y) => y?.academic_year_name).filter(Boolean).sort().reverse();
   const latestYear = yearNames[0] ?? '';
+  const classOptions = classes?.map((c) => ({ value: String(c.class_id), label: c.class_name }));
+  const subjectOptions = subjects?.map((s) => ({ value: String(s.subject_id), label: s.subject_name }));
 
-  // if classes span several years, show the year so same-named classes are not confusing
-  const multiYear = new Set(classes.map((c) => c.year)).size > 1;
-  const classOptions = classes.map((c) => ({
-    value: String(c.id),
-    label: multiYear ? `${c.name} (${c.year})` : c.name,
-  }));
-
-  // the same subject name repeats across sections, so the dropdown shows where it belongs
-  const subjectOptions = subjects.map((s) => {
-    const sec = sections.find((x) => x.id === s.sectionId);
-    const cls = classes.find((c) => c.id === sec?.classId);
-    return { value: String(s.id), label: `${s.name} - ${cls?.name ?? '?'} ${sec?.name ?? ''}`.trim() };
-  });
-
-  const subjectFormFor = (item) => {
-    if (!item) return emptySubjectForm;
-    const sec = sections.find((s) => s.id === item.sectionId);
-    return {
-      name: item.name,
-      code: item.code,
-      classId: sec ? String(sec.classId) : '',
-      sectionId: String(item.sectionId),
-      teacher: item.teacher,
-    };
-  };
+  const subjectFormFor = (item) => item ? { name: item.subject_name || '', classes: [] } : { name: '', classes: [] };
 
   return (
     <div className={styles.shell}>
@@ -1055,20 +900,8 @@ export default function AcademicStructure() {
 
       {modal?.type === 'class' && (
         <ClassModal
-          initial={
-            modal.item
-              ? {
-                  name: modal.item.name,
-                  sections: String(modal.item.sections),
-                  students: String(modal.item.students),
-                  year: modal.item.year,
-                }
-              : { name: '', sections: '', students: '', year: latestYear }
-          }
+          initial={modal.item ? { name: modal.item.class_name || '', max_size: String(modal.item.max_size ?? '') } : { name: '', max_size: '' }}
           isEdit={Boolean(modal.item)}
-          editingId={modal.item?.id}
-          yearNames={yearNames}
-          classes={classes}
           insets={insets}
           onCancel={closeModal}
           onSave={saveClass}
@@ -1077,21 +910,8 @@ export default function AcademicStructure() {
 
       {modal?.type === 'section' && (
         <SectionModal
-          initial={
-            modal.item
-              ? {
-                  name: modal.item.name,
-                  classId: String(modal.item.classId),
-                  teacher: modal.item.teacher,
-                  students: String(modal.item.students),
-                }
-              : emptySectionForm
-          }
+          initial={modal.item ? { name: modal.item.section_name || '', size: String(modal.item.max_capacity ?? '') } : { name: '', size: '' }}
           isEdit={Boolean(modal.item)}
-          editingId={modal.item?.id}
-          classOptions={classOptions}
-          teachers={teacherList}
-          sections={sections}
           insets={insets}
           onCancel={closeModal}
           onSave={saveSection}
@@ -1102,11 +922,7 @@ export default function AcademicStructure() {
         <SubjectModal
           initial={subjectFormFor(modal.item)}
           isEdit={Boolean(modal.item)}
-          editingId={modal.item?.id}
           classOptions={classOptions}
-          sections={sections}
-          teachers={teacherList}
-          subjects={subjects}
           insets={insets}
           onCancel={closeModal}
           onSave={saveSubject}
