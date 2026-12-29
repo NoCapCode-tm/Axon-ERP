@@ -37,7 +37,7 @@
 .quickLink:hover,
 .viewAll:hover,
 .downloadButton:hover {
-  background: #d9ed70;
+  background: #E5F588;
 }
 
 .dashboardGrid {
@@ -381,10 +381,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .progressTrack span {
-    width: 10px;
-  }
-
   .summaryGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -414,6 +410,127 @@
 
   .chart {
     height: 150px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 1024px) {
+  .sideColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: calc(100% + 4px);
+    margin-left: -2px;
+    align-items: start;
+  }
+
+  .announcementsCard,
+  .performanceCard {
+    height: 257px;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+  .announcementsCard .viewAll {
+    width: 65px;
+    height: 35px;
+    padding: 0;
+    box-sizing: border-box;
+    font-size: 13px;
+  }
+
+  .announcementList {
+    gap: 4px;
+    margin-top: 24px;
+  }
+
+  .announcementRow {
+    min-height: 51.78px;
+    box-sizing: border-box;
+  }
+
+  .chart {
+    height: 76px;
+    margin-top: 106px;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1024px) {
+  .academicGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: calc(100% + 4px);
+    margin-left: -2px;
+  }
+
+  .scheduleCard,
+  .assignmentsCard {
+    height: 507px;
+    min-height: 0;
+    box-sizing: border-box;
+  }
+
+  .academicGrid .sectionHeading h2 {
+    font-size: 20px;
+    line-height: 25px;
+  }
+
+  .academicGrid .viewAll {
+    width: 65px;
+    height: 35px;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  .scheduleList {
+    gap: 14px;
+    margin-top: 27px;
+  }
+
+  .scheduleRow {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 18px;
+    min-height: 51px;
+    padding: 4px 10px;
+    box-sizing: border-box;
+  }
+
+  .scheduleRow time,
+  .scheduleDetails span:first-child {
+    font-size: 16px;
+  }
+
+  .scheduleDetails span:last-child {
+    font-size: 14px;
+  }
+
+  .submissionProgress {
+    gap: 6px;
+    margin: 42px 4px 0;
+  }
+
+  .progressLabels {
+    font-size: 14px;
+  }
+
+  .progressTrack {
+    height: 10px;
+  }
+
+  .assignmentList {
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .assignmentRow {
+    height: 47px;
+    min-height: 47px;
+    box-sizing: border-box;
+  }
+
+  .assignmentRow > div span,
+  .dueDate {
+    font-size: 14px;
+  }
+
+  .assignmentRow small {
+    font-size: 12px;
   }
 }
 

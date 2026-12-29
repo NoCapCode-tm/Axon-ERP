@@ -67,7 +67,7 @@
   gap: 4px;
   border-radius: 4px;
   color: #28313c;
-  background: #e4f77c;
+  background: #E5F588;
   cursor: pointer;
 }
 
@@ -88,6 +88,11 @@
 
 .filterBox select option {
   color: #28313c;
+}
+
+.filterBox select option:hover,
+.filterBox select option:checked {
+  background: #E5F588;
 }
 
 .filterBox > svg {
@@ -252,7 +257,7 @@
 
 .downloadButton:hover,
 .rowActions button:hover {
-  background: #d7ed66;
+  background: #E5F588;
 }
 
 .tableWrap {
@@ -339,7 +344,7 @@
 
 .rowActions button:focus-visible,
 .downloadButton:focus-visible {
-  outline: 2px solid #9db93c;
+  outline: 2px solid #E5F588;
   outline-offset: 2px;
 }
 

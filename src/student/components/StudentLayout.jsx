@@ -18,13 +18,14 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
   const [activeAction, setActiveAction] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const isAssignmentsPage = contentMode === 'assignments';
+  const isTimetablePage = contentMode === 'timetable';
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const openNotifications = useCallback(() => setActiveAction('Notifications'), []);
 
   return (
     <StudentLayoutActionsContext.Provider value={{ openNotifications }}>
       <div
-        className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}`}
+        className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}${isTimetablePage ? ` ${styles.timetableApp}` : ''}`}
       >
         <StudentSidebar open={sidebarOpen} onClose={closeSidebar} />
         <div className={styles.workspace}>
@@ -107,6 +108,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
                 {accountActions.map(({ label, icon: Icon }) => (
                   <button
                     key={label}
+                    className={activeAction === label ? styles.mobileActionsMenuItemActive : undefined}
                     type="button"
                     role="menuitem"
                     onClick={() => {

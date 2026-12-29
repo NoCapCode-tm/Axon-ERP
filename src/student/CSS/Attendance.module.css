@@ -245,6 +245,10 @@
   width: 106px;
 }
 
+.chartFilters label:focus-within {
+  background: #E5F588;
+}
+
 .chartFilters select {
   width: 100%;
   padding: 0 16px 0 0;
@@ -256,6 +260,11 @@
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+}
+
+.chartFilters select option:hover,
+.chartFilters select option:checked {
+  background: #E5F588;
 }
 
 .chartFilters label > svg {
@@ -326,7 +335,7 @@
 }
 
 .downloadButton:hover {
-  background: #d9ed70;
+  background: #E5F588;
 }
 
 .paymentDone {

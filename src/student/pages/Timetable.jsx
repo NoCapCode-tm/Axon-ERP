@@ -60,6 +60,7 @@ function downloadWeek(startDate) {
 
 function Timetable() {
   const [weekStart, setWeekStart] = useState(initialWeek);
+  const [selectedCell, setSelectedCell] = useState('');
 
   const moveWeek = (offset) => {
     setWeekStart((current) => {
@@ -70,7 +71,7 @@ function Timetable() {
   };
 
   return (
-    <StudentLayout title="Timetable" subtitle="Academic Year 2025 - 26">
+    <StudentLayout title="Timetable" subtitle="Academic Year 2025 - 26" contentMode="timetable">
       <div className={styles.page}>
         <div className={styles.weekToolbar}>
           <div className={styles.weekPicker} aria-label="Timetable week">
@@ -118,14 +119,22 @@ function Timetable() {
                     </th>
                     {days.map((day) => (
                       <td className={styles.classCell} key={day.label}>
-                        {day.label === 'Sat' ? (
-                          <span className={styles.noClass}>-</span>
-                        ) : (
-                          <div className={styles.classContent}>
-                            <span>Mathematics</span>
-                            <small>Mr. Arjun Mehta</small>
-                          </div>
-                        )}
+                        <button
+                          className={`${styles.classCellButton}${selectedCell === `${period.id}-${day.label}` ? ` ${styles.classCellButtonSelected}` : ''}`}
+                          type="button"
+                          aria-label={`P${period.id}, ${day.label}: ${day.label === 'Sat' ? 'No class' : 'Mathematics with Mr. Arjun Mehta'}`}
+                          aria-pressed={selectedCell === `${period.id}-${day.label}`}
+                          onClick={() => setSelectedCell(`${period.id}-${day.label}`)}
+                        >
+                          {day.label === 'Sat' ? (
+                            <span className={styles.noClass}>-</span>
+                          ) : (
+                            <div className={styles.classContent}>
+                              <span>Mathematics</span>
+                              <small>Mr. Arjun Mehta</small>
+                            </div>
+                          )}
+                        </button>
                       </td>
                     ))}
                   </tr>

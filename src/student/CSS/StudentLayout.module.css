@@ -14,6 +14,11 @@
   background: #f8f8f8;
 }
 
+.timetableApp,
+.timetableApp .workspace {
+  background: #f8f8f8;
+}
+
 .assignmentsApp .topbar {
   padding-right: 20px;
   padding-left: 20px;
@@ -41,10 +46,16 @@
 
 a.studentSidebarLink.studentSidebarLinkActive,
 a.studentSidebarLink.studentSidebarLinkActive:hover,
-a.studentSidebarLink:focus,
-a.studentSidebarLink:focus-visible {
+a.studentSidebarLink.studentSidebarLinkActive:focus,
+a.studentSidebarLink.studentSidebarLinkActive:focus-visible,
+a.studentSidebarLink.studentSidebarLinkActive:active {
   color: var(--text, #14181f);
-  background: var(--lime, #e4f77c);
+  background: #E5F588 !important;
+  transition: background-color 0s !important;
+}
+
+a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
+  background: #f4f4f4 !important;
 }
 
 .studentSidebarLink:focus,
@@ -59,13 +70,36 @@ a.studentSidebarLink:focus-visible {
 .mobileActionsToggle:focus-visible,
 .mobileHeaderMenuButton:focus-visible,
 .backButton:focus-visible {
-  outline: 2px solid #9db93c;
-  outline-offset: 2px;
+  outline: 2px solid #e5f588;
+  outline-offset: 1px;
 }
 
 .workspace {
   flex: 1;
   min-width: 0;
+}
+
+.workspace button:not(.mobileActionsToggle):not(.mobileHeaderMenuButton):hover,
+.workspace a:hover {
+  background: #E5F588 !important;
+  transition: background-color 0s !important;
+}
+
+.workspace button:not(.mobileActionsToggle):not(.mobileHeaderMenuButton):active,
+.workspace button:not(.mobileActionsToggle):not(.mobileHeaderMenuButton):focus,
+.workspace button:not(.mobileActionsToggle):not(.mobileHeaderMenuButton):focus-visible,
+.workspace a:active,
+.workspace a:focus,
+.workspace a:focus-visible {
+  background: #E5F588 !important;
+  outline: 2px solid #E5F588;
+  outline-offset: 1px;
+  transition: background-color 0s !important;
+}
+
+.workspace .classCellButton:active,
+.workspace .classCellButton:focus-visible {
+  outline: none !important;
 }
 
 .topbar {
@@ -177,6 +211,14 @@ a.studentSidebarLink:focus-visible {
 .topbarIconButton:hover,
 .topbarIconButtonActive {
   background: #e5f588;
+}
+
+.topbarIconButtonActive,
+.topbarIconButtonActive:hover,
+.topbarIconButtonActive:focus,
+.topbarIconButtonActive:active {
+  background: #e5f588 !important;
+  transition: background-color 0s !important;
 }
 
 .content {
@@ -405,7 +447,21 @@ a.studentSidebarLink:focus-visible {
   }
 
   .mobileActionsMenu button:hover {
-    background: #f2f6e5;
+    background: #E5F588;
+  }
+
+  .mobileActionsMenu button:active,
+  .mobileActionsMenu button:focus-visible {
+    background: #e5f588;
+    outline: none !important;
+  }
+
+  .mobileActionsMenuItemActive,
+  .mobileActionsMenuItemActive:hover,
+  .mobileActionsMenuItemActive:active,
+  .mobileActionsMenuItemActive:focus-visible {
+    background: #e5f588 !important;
+    transition: background-color 0s !important;
   }
 
   .topbarActions {
@@ -451,6 +507,34 @@ a.studentSidebarLink:focus-visible {
     min-height: 100vh;
     overflow-y: auto;
     scrollbar-width: none;
+  }
+
+  .timetableApp .topbar {
+    height: 65px;
+    min-height: 65px;
+    margin: 9.5px 9.5px 0;
+    padding: 8px 10px;
+    border: 1px solid #f3f4f6;
+    background: #fff;
+    box-sizing: border-box;
+  }
+
+  .timetableApp .topbarTitleGroup {
+    gap: 17px;
+  }
+
+  .timetableApp .welcome h1 {
+    color: #111827;
+    font-size: 20px;
+  }
+
+  .timetableApp .welcome p {
+    color: #6b7280;
+  }
+
+  .timetableApp .content {
+    min-height: calc(100vh - 65px);
+    padding: 37px 0 24px 19px;
   }
 
   .assignmentsApp .workspace::-webkit-scrollbar {

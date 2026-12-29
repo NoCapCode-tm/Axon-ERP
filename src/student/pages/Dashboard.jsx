@@ -32,6 +32,8 @@ const assignments = Array.from({ length: 4 }, (_, index) => ({
   due: 'Due Tomorrow',
 }));
 
+const submissionPercentage = 60;
+
 const announcements = Array.from({ length: 3 }, (_, index) => ({
   id: `announcement-${index + 1}`,
   title: 'Mid-term Exam Schedule Released',
@@ -137,7 +139,7 @@ function DashboardContent() {
               <div className={styles.submissionProgress}>
                 <div className={styles.progressLabels}>
                   <span>Submitted</span>
-                  <span>60%</span>
+                  <span>{submissionPercentage}%</span>
                 </div>
                 <div
                   className={styles.progressTrack}
@@ -145,9 +147,9 @@ function DashboardContent() {
                   aria-label="Assignments submitted"
                   aria-valuemin="0"
                   aria-valuemax="100"
-                  aria-valuenow="60"
+                  aria-valuenow={submissionPercentage}
                 >
-                  <span />
+                  <span style={{ width: `${submissionPercentage}%` }} />
                 </div>
               </div>
               <ul className={styles.assignmentList}>

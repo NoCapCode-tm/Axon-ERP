@@ -28,7 +28,14 @@
 
 .activeTab {
   color: #111827;
-  background: #e5f588;
+  background: #e5f588 !important;
+  transition: background-color 0s !important;
+}
+
+.activeTab:hover,
+.activeTab:active,
+.activeTab:focus {
+  background: #e5f588 !important;
 }
 
 .page {
@@ -131,7 +138,7 @@
 
 .downloadButton:hover,
 .tab:hover:not(.activeTab) {
-  background: #dced8a;
+  background: #E5F588;
 }
 
 .subjectPanel {

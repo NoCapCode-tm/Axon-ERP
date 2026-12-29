@@ -25,13 +25,20 @@
 }
 
 .filterButton:hover {
-  background: #dfe3e7;
+  background: #E5F588;
 }
 
 .filterButtonActive,
-.filterButtonActive:hover {
+.filterButtonActive:hover,
+.filterButtonActive:active,
+.filterButtonActive:focus,
+.filterButton[aria-pressed='true'],
+.filterButton[aria-pressed='true']:hover,
+.filterButton[aria-pressed='true']:active,
+.filterButton[aria-pressed='true']:focus {
   color: #374151;
-  background: #e5f588;
+  background: #e5f588 !important;
+  transition: background-color 0s !important;
 }
 
 .assignmentList {
