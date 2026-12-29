@@ -1,0 +1,630 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  width: calc(100% + 28px);
+  max-width: 1243px;
+  height: 948px;
+  margin: -10px -14px 0;
+  color: #202b3c;
+  background: #f8f8f8;
+  box-sizing: border-box;
+}
+
+.toolbar {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.searchBox {
+  display: flex;
+  min-width: 0;
+  height: 48px;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  padding: 0 27px 0 32px;
+  border: 0;
+  border-radius: 24px;
+  color: #293443;
+  background: #effaf4;
+  box-sizing: border-box;
+}
+
+.searchBox input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #293443;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.searchBox input::placeholder {
+  color: #7d8790;
+  opacity: 1;
+}
+
+.searchBox svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.filterBox {
+  position: relative;
+  display: flex;
+  width: 75px;
+  height: 48px;
+  flex: 0 0 75px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 4px;
+  color: #28313c;
+  background: #e4f77c;
+  cursor: pointer;
+}
+
+.filterBox select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  appearance: none;
+  outline: none;
+  color: transparent;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.filterBox select option {
+  color: #28313c;
+}
+
+.filterBox > svg {
+  pointer-events: none;
+}
+
+.filterBox::before {
+  content: "Filter";
+  font-size: 12px;
+}
+
+.filterBox > svg {
+  width: 16px;
+  height: 16px;
+}
+
+.recentPanel,
+.materialPanel {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 9px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.recentPanel {
+  width: 100%;
+  height: 282px;
+}
+
+.materialPanel {
+  width: 100%;
+  height: 426px;
+}
+
+.recentPanel h2,
+.materialPanel h2 {
+  margin: 0;
+  color: #202b3c;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.recentPanel h2 {
+  margin-bottom: 26px;
+}
+
+.materialPanel h2 {
+  margin-bottom: 26px;
+}
+
+.recentGrid {
+  display: grid;
+  height: 210px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.recentCard {
+  min-width: 0;
+  width: 100%;
+  height: 210px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.preview {
+  display: flex;
+  height: 109px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 11px 16px;
+  border-radius: 7px 7px 0 0;
+  color: #28313c;
+  background: #bfdacf;
+  box-sizing: border-box;
+}
+
+.preview span {
+  font-size: 12px;
+}
+
+.recentCard h3 {
+  overflow: hidden;
+  margin: 3px 12px 4px;
+  color: #28313c;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 14px;
+  color: #38414c;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background: #e4e7eb;
+}
+
+.cardFooter {
+  display: flex;
+  min-height: 35px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 12px 0;
+}
+
+.teacher {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  color: #38414c;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 50%;
+  background: #e4e7eb;
+}
+
+.downloadButton {
+  min-width: 81px;
+  min-height: 23px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 3px;
+  color: #6d7f35;
+  background: #e4f77c;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.downloadButton:hover,
+.rowActions button:hover {
+  background: #d7ed66;
+}
+
+.tableWrap {
+  width: calc(100% - 20px);
+  overflow-x: auto;
+}
+
+.materialTable {
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.materialTable th {
+  height: 36px;
+  padding: 0 20px;
+  color: #47515c;
+  background: #effaf4;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.materialTable td {
+  height: 53px;
+  padding: 0 20px;
+  color: #7b8490;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.materialTable th:first-child,
+.materialTable td:first-child {
+  padding-left: 20px;
+  text-align: left;
+}
+
+.materialName {
+  max-width: 245px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.materialName span,
+.materialName small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.materialName small {
+  margin-top: 1px;
+  color: #929aa4;
+  font-size: 11px;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rowActions button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #758447;
+  background: #e4f77c;
+  cursor: pointer;
+}
+
+.rowActions button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rowActions button:focus-visible,
+.downloadButton:focus-visible {
+  outline: 2px solid #9db93c;
+  outline-offset: 2px;
+}
+
+.emptyState {
+  height: 100px !important;
+  color: #7b8490 !important;
+  text-align: center;
+}
+
+.status {
+  min-height: 0;
+  margin: 0;
+  color: #6d7f35;
+  font-size: 10px;
+}
+
+.status:empty {
+  display: none;
+}
+
+.screenReaderOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+@media (min-width: 701px) and (max-width: 1024px) {
+  .page {
+    width: calc(100% + 28px);
+    max-width: none;
+    height: auto;
+    min-height: calc(100vh - 76px);
+    gap: 8px;
+    margin-top: 1px;
+  }
+
+  .recentPanel {
+    height: 742px;
+    padding-bottom: 8px;
+    margin-top: 2px;
+  }
+
+  .recentPanel h2 {
+    margin-bottom: 28px;
+    font-size: 21px;
+  }
+
+  .recentGrid {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .recentCard {
+    height: 205px;
+  }
+
+  .preview {
+    height: 112px;
+  }
+
+  .recentCard h3 {
+    margin: 18px 25px 4px;
+    font-size: 15px;
+  }
+
+  .metadata {
+    gap: 18px;
+    padding: 0 28px;
+    font-size: 12px;
+  }
+
+  .cardFooter {
+    min-height: 34px;
+    padding-right: 23px;
+    padding-left: 25px;
+  }
+
+  .teacher {
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .avatar {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+  }
+
+  .downloadButton {
+    min-width: 143px;
+    min-height: 24px;
+    font-size: 12px;
+  }
+
+  .materialPanel {
+    height: auto;
+  }
+
+  .materialPanel h2 {
+    margin-bottom: 27px;
+    font-size: 21px;
+  }
+
+  .tableWrap {
+    width: 100%;
+  }
+
+  .materialTable th {
+    height: 38px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .materialTable td {
+    height: 92px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+
+  .materialTable th:first-child,
+  .materialTable td:first-child {
+    padding-left: 6px;
+    text-align: center;
+  }
+
+  .materialName {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .materialName span,
+  .materialName small {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 700px) {
+  .page {
+    gap: 8px;
+    width: calc(100% + 28px);
+    max-width: none;
+    height: 948px;
+    margin: -10px -14px 0;
+  }
+
+  .recentPanel,
+  .materialPanel {
+    width: 100%;
+    padding: 10px;
+  }
+
+  .recentPanel h2,
+  .materialPanel h2 {
+    margin-bottom: 16px;
+    font-size: 18px;
+  }
+
+  .searchBox {
+    min-height: 44px;
+    gap: 8px;
+    padding-right: 14px;
+    padding-left: 16px;
+  }
+
+  .searchBox input {
+    font-size: 12px;
+  }
+
+  .searchBox svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .filterBox {
+    width: 66px;
+    min-height: 44px;
+    flex-basis: 66px;
+  }
+
+  .filterBox::before {
+    font-size: 11px;
+  }
+
+  .filterBox > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .recentGrid {
+    gap: 8px;
+  }
+
+  .preview {
+    height: 90px;
+  }
+
+  .recentCard h3 {
+    margin: 12px 8px 4px;
+    font-size: 13px;
+  }
+
+  .metadata {
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .cardFooter {
+    min-height: 32px;
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
+  .teacher {
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .avatar {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+
+  .downloadButton {
+    min-width: 66px;
+    min-height: 21px;
+    padding-right: 8px;
+    padding-left: 8px;
+    font-size: 10px;
+  }
+
+  .materialTable {
+    min-width: 760px;
+  }
+
+  .materialTable th {
+    height: 32px;
+    padding-right: 14px;
+    padding-left: 14px;
+    font-size: 11px;
+  }
+
+  .materialTable td {
+    height: 46px;
+    padding-right: 14px;
+    padding-left: 14px;
+    font-size: 11px;
+  }
+
+  .materialTable th:first-child,
+  .materialTable td:first-child {
+    padding-left: 14px;
+  }
+
+  .materialName small {
+    font-size: 9px;
+  }
+
+  .rowActions {
+    gap: 6px;
+  }
+
+  .rowActions button {
+    width: 26px;
+    height: 26px;
+  }
+
+  .rowActions button svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .preview {
+    height: 88px;
+  }
+}
