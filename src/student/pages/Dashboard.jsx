@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -65,6 +65,21 @@ function DashboardQuickLinks() {
 }
 
 function PerformanceGraph() {
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(max-width: 560px)').matches,
+  );
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return undefined;
+
+    const mobileQuery = window.matchMedia('(max-width: 560px)');
+    const updateIsMobile = () => setIsMobile(mobileQuery.matches);
+    mobileQuery.addEventListener('change', updateIsMobile);
+    return () => mobileQuery.removeEventListener('change', updateIsMobile);
+  }, []);
+
   return (
     <section className={`${styles.card} ${styles.performanceCard}`} aria-labelledby="student-performance-heading">
       <div className={styles.performanceHeading}>
@@ -87,7 +102,7 @@ function PerformanceGraph() {
               formatter={(value) => [`${value}%`, 'Score']}
               contentStyle={{ border: '1px solid #e8eee9', borderRadius: 6, fontSize: 12 }}
             />
-            <Bar dataKey="score" fill="#d5f5e6" maxBarSize={44} radius={[4, 4, 0, 0]} />
+            <Bar dataKey="score" fill="#d5f5e6" maxBarSize={isMobile ? 64 : 44} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -278,6 +278,11 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
     background: #f8f8f8;
   }
 
+  .dashboardApp .workspace {
+    gap: 8px;
+    overflow-x: hidden;
+  }
+
   .workspace {
     display: flex;
     flex-direction: column;
@@ -302,9 +307,13 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
     flex: 0 0 auto;
     width: 382px;
     max-width: 100%;
-    height: 62px;
-    min-height: 62px;
+    height: 60px;
+    min-height: 60px;
     padding: 0;
+  }
+
+  .dashboardApp .topbar {
+    max-width: none;
   }
 
   .assignmentsApp .topbar {
@@ -320,7 +329,7 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
     display: block;
     width: 382px;
     max-width: 100%;
-    height: 62px;
+    height: 60px;
     margin: 0 auto;
     line-height: 0;
   }
@@ -328,7 +337,7 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
   .mobileHeaderSvg {
     display: block;
     width: 100%;
-    height: 62px;
+    height: 60px;
   }
 
   .content {
@@ -337,6 +346,12 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
   }
 
   .dashboardContent {
+    flex: 0 0 auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .studyMaterialContent {
     flex: 0 0 auto;
     min-height: 0;
     padding: 0;
@@ -359,6 +374,10 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
     margin-right: auto;
     margin-left: auto;
     padding: 0;
+  }
+
+  .dashboardApp .topbarWithActions {
+    gap: 8px;
   }
 
   .topbarWithActions .topbarTitleGroup {
@@ -476,6 +495,11 @@ a.studentSidebarLink:not(.studentSidebarLinkActive):hover {
   .content {
     min-height: calc(100vh - 62px);
     padding: 16px 12px;
+  }
+
+  .content.studyMaterialContent {
+    min-height: 0;
+    padding: 0;
   }
 
   .content.dashboardContent {
