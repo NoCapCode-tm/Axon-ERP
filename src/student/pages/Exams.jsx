@@ -82,6 +82,7 @@ function ResultsPanel() {
 }
 
 function SubjectMarksPanel() {
+  const [hoveredSubjectIndex, setHoveredSubjectIndex] = useState(null);
   const chartData = subjects.map(({ chartLabel, score }) => ({
     subject: chartLabel,
     score,
@@ -120,7 +121,12 @@ function SubjectMarksPanel() {
             />
             <Bar dataKey="score" radius={[4, 4, 0, 0]} maxBarSize={140}>
               {chartData.map((item, index) => (
-                <Cell key={item.subject} fill={index === 0 ? '#E5F588' : '#D5F5E6'} />
+                <Cell
+                  key={item.subject}
+                  fill={index === hoveredSubjectIndex ? '#E5F588' : '#D5F5E6'}
+                  onMouseEnter={() => setHoveredSubjectIndex(index)}
+                  onMouseLeave={() => setHoveredSubjectIndex(null)}
+                />
               ))}
               <LabelList
                 dataKey="score"

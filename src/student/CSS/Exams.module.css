@@ -28,7 +28,14 @@
 
 .activeTab {
   color: #111827;
-  background: #e5f588;
+  background: #e5f588 !important;
+  transition: background-color 0s !important;
+}
+
+.activeTab:hover,
+.activeTab:active,
+.activeTab:focus {
+  background: #e5f588 !important;
 }
 
 .page {
@@ -131,7 +138,7 @@
 
 .downloadButton:hover,
 .tab:hover:not(.activeTab) {
-  background: #dced8a;
+  background: #E5F588;
 }
 
 .subjectPanel {
@@ -386,6 +393,88 @@
   .sideColumn {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 1024px) {
+  .subjectPanel {
+    display: block;
+    height: 1049px;
+    min-height: 1049px;
+    padding: 48px 10px 10px;
+  }
+
+  .subjectChart {
+    height: 240px;
+    margin-top: 8px;
+  }
+
+  .chartSummary {
+    height: 40px;
+    margin-top: 48px;
+  }
+
+  .chartSummary span:first-child {
+    max-width: 145px;
+  }
+
+  .chartSummary span:last-child {
+    max-width: 80px;
+    text-align: right;
+  }
+
+  .subjectTable {
+    height: 600px;
+    min-height: 600px;
+    margin-top: 26px;
+    grid-template-rows: 64px repeat(6, minmax(0, 1fr));
+  }
+
+  .subjectRow {
+    grid-template-rows: 1fr 16px;
+  }
+
+  .progressTrack {
+    height: 16px;
+  }
+
+  .gradePanel {
+    height: 249px;
+  }
+
+  .gradePanel h2 {
+    top: 18px;
+    left: 21px;
+  }
+
+  .gradeList {
+    top: 70px;
+    right: 17px;
+    left: 31px;
+    gap: 18px;
+  }
+
+  .upcomingPanel {
+    height: 249px;
+  }
+
+  .upcomingHeading {
+    top: 30px;
+  }
+
+  .upcomingList {
+    top: 95px;
+    left: 24px;
+  }
+
+  .upcomingItem {
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .examDate {
+    width: 50px;
+    height: 50px;
   }
 }
 

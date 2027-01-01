@@ -1,7 +1,7 @@
 .page {
   display: grid;
   align-content: start;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   margin-top: -24px;
   padding: 0;
@@ -22,8 +22,8 @@
   padding: 0 12px;
   border-radius: 8px;
   background: #fff;
-  color: #202733;
-  font-size: 11px;
+  color: #111827;
+  font-size: 14px;
 }
 
 .weekPicker button {
@@ -54,7 +54,7 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  background: transparent;
+  background: #E5F588;
   cursor: pointer;
 }
 
@@ -66,26 +66,27 @@
 }
 
 .downloadButton:hover {
-  background: #d9ed70;
+  background: #E5F588;
 }
 
 .downloadButton:focus-visible {
-  outline: 2px solid #9db93c;
+  outline: 2px solid #E5F588;
   outline-offset: 2px;
 }
 
 .timetablePanel {
   min-width: 0;
-  padding: 8px;
+  padding: 10px;
   border-radius: 9px;
   background: #fff;
 }
 
 .timetablePanel h2 {
-  margin: 0 0 16px;
-  color: #202733;
-  font-size: 15px;
+  margin: 0 0 5px;
+  color: #111827;
+  font-size: 20px;
   font-weight: 700;
+  line-height: 24px;
 }
 
 .tableScroll {
@@ -97,10 +98,10 @@
   width: 100%;
   min-width: 700px;
   border-collapse: separate;
-  border-spacing: 1px;
+  border-spacing: 2px;
   table-layout: fixed;
-  color: #202733;
-  font-size: 11px;
+  color: #111827;
+  font-size: 14px;
 }
 
 .timetable th,
@@ -109,15 +110,21 @@
 }
 
 .timetable thead th {
-  height: 74px;
+  height: 108.5px;
   background: #bdd9cb;
+  color: #4b5563;
   text-align: center;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .timetable thead th:first-child {
-  width: 130px;
-  color: #596373;
+  width: 14.2857%;
+  border-top-left-radius: 8px;
+}
+
+.timetable thead th:last-child {
+  border-top-right-radius: 8px;
 }
 
 .timetable thead th span {
@@ -126,17 +133,21 @@
 }
 
 .timetable tbody tr {
-  height: 76px;
+  height: 108.5px;
 }
 
 .periodHeading {
-  width: 130px;
-  padding: 8px !important;
+  width: 14.2857%;
+  padding: 10px !important;
   background: #bdd9cb;
-  color: #596373;
+  color: #4b5563;
   text-align: left;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
+}
+
+.timetable tbody tr:last-child .periodHeading {
+  border-bottom-left-radius: 8px;
 }
 
 .periodHeading strong,
@@ -154,33 +165,78 @@
   background: #e8fcf0;
 }
 
-.classCell:hover {
+.classCellButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 108.5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.classCellButton:hover {
+  background: #E5F588;
+}
+
+.classCellButtonSelected {
+  background: #e5f588 !important;
+  transition: background-color 0s !important;
+}
+
+.classCellButton:active {
   background: #e5f588;
+}
+
+.classCellButton:focus {
+  background: transparent;
+  outline: none;
+}
+
+.classCellButton:focus-visible {
+  background: transparent;
+  outline: none;
+}
+
+.classCellButtonSelected:hover,
+.classCellButtonSelected:active,
+.classCellButtonSelected:focus,
+.classCellButtonSelected:focus-visible {
+  background: #e5f588 !important;
+}
+
+.timetable tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 8px;
 }
 
 .classContent {
   display: flex;
   width: 100%;
   height: 100%;
-  min-height: 76px;
+  min-height: 108.5px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 5px;
   padding: 8px 4px;
-  color: #202733;
+  box-sizing: border-box;
+  color: #111827;
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .classContent small {
-  color: #7b8491;
-  font-size: 9px;
+  color: #6b7280;
+  font-size: 12px;
 }
 
 .noClass {
   display: grid;
-  height: 76px;
+  height: 108.5px;
   place-items: center;
 }
 

@@ -67,7 +67,7 @@
   gap: 4px;
   border-radius: 4px;
   color: #28313c;
-  background: #e4f77c;
+  background: #E5F588;
   cursor: pointer;
 }
 
@@ -88,6 +88,11 @@
 
 .filterBox select option {
   color: #28313c;
+}
+
+.filterBox select option:hover,
+.filterBox select option:checked {
+  background: #E5F588;
 }
 
 .filterBox > svg {
@@ -252,7 +257,7 @@
 
 .downloadButton:hover,
 .rowActions button:hover {
-  background: #d7ed66;
+  background: #E5F588;
 }
 
 .tableWrap {
@@ -287,10 +292,20 @@
   white-space: nowrap;
 }
 
-.materialTable th:first-child,
+.materialTable th:first-child {
+  padding-left: 20px;
+  text-align: center;
+}
+
 .materialTable td:first-child {
   padding-left: 20px;
   text-align: left;
+}
+
+.materialTable td:nth-child(2),
+.materialTable td:nth-child(3),
+.materialTable td:nth-child(4) {
+  text-align: center;
 }
 
 .materialName {
@@ -321,25 +336,25 @@
 
 .rowActions button {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 29px;
+  height: 29px;
   place-items: center;
   padding: 0;
   border: 0;
   border-radius: 50%;
   color: #758447;
-  background: #e4f77c;
+  background: transparent;
   cursor: pointer;
 }
 
 .rowActions button svg {
-  width: 18px;
-  height: 18px;
+  width: 29px;
+  height: 29px;
 }
 
 .rowActions button:focus-visible,
 .downloadButton:focus-visible {
-  outline: 2px solid #9db93c;
+  outline: 2px solid #E5F588;
   outline-offset: 2px;
 }
 
@@ -370,6 +385,10 @@
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
+}
+
+.mobileMaterialList {
+  display: none;
 }
 
 @media (min-width: 701px) and (max-width: 1024px) {
@@ -479,9 +498,23 @@
 
   .materialName span,
   .materialName small {
+    max-width: 120px;
+    margin-right: auto;
+    margin-left: auto;
     overflow: visible;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  .materialName span {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .materialName small {
+    margin-top: 1px;
+    font-size: 12px;
+    line-height: 16px;
   }
 }
 
@@ -626,5 +659,263 @@
 @media (max-width: 480px) {
   .preview {
     height: 88px;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    width: 100%;
+    height: auto;
+    margin: 0;
+  }
+
+  .toolbar {
+    width: calc(100% - 16px);
+    height: 48px;
+    margin: 0 auto;
+  }
+
+  .searchBox {
+    height: 48px;
+    min-height: 48px;
+    gap: 16px;
+    padding: 0 27px 0 32px;
+    background: rgba(232, 252, 240, 0.58);
+  }
+
+  .searchBox input {
+    font-size: 12px;
+  }
+
+  .searchBox svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .filterBox {
+    width: 75px;
+    height: 48px;
+    min-height: 48px;
+    flex-basis: 75px;
+  }
+
+  .filterBox::before {
+    font-size: 14px;
+  }
+
+  .recentPanel,
+  .materialPanel {
+    width: calc(100% - 16px);
+    padding: 10px;
+    margin: 0 auto;
+  }
+
+  .recentPanel {
+    height: 714px;
+  }
+
+  .recentPanel h2,
+  .materialPanel h2 {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .recentPanel h2 {
+    margin-bottom: 22px;
+  }
+
+  .materialPanel {
+    height: 938px;
+  }
+
+  .materialPanel h2 {
+    margin-bottom: 26px;
+  }
+
+  .recentGrid {
+    height: 646px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .recentCard {
+    display: flex;
+    height: 210px;
+    flex-direction: column;
+  }
+
+  .preview {
+    height: 109px;
+    flex: 0 0 109px;
+    background: #BDD9CB;
+  }
+
+  .recentCard h3 {
+    margin: 3px 10px 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .metadata {
+    gap: 12px;
+    padding: 0 10px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .subject {
+    gap: 3px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    flex-basis: 12px;
+  }
+
+  .cardFooter {
+    height: 43px;
+    min-height: 43px;
+    align-items: flex-start;
+    padding: 0 11px 12px 12px;
+    margin-top: auto;
+    box-sizing: border-box;
+  }
+
+  .teacher {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .avatar {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+  }
+
+  .downloadButton {
+    width: 70px;
+    min-width: 70px;
+    height: 23px;
+    min-height: 23px;
+    padding: 0;
+    background: #E5F588;
+    font-size: 12px;
+  }
+
+  .cardFooter .downloadButton {
+    align-self: flex-end;
+  }
+
+  .tableWrap {
+    display: none;
+  }
+
+  .mobileMaterialList {
+    display: grid;
+    gap: 25px;
+    width: 100%;
+  }
+
+  .mobileMaterialCard {
+    position: relative;
+    width: calc(100% + 15px);
+    height: 153px;
+    padding: 13px 14px;
+    border: 1px solid #DDF7E7;
+    border-radius: 8px;
+    margin-left: 0.5px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+
+  .mobileMaterialTitle {
+    overflow: hidden;
+    width: 205px;
+    margin: 0;
+    color: #485463;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobileMaterialInfo {
+    display: grid;
+    width: 180px;
+    gap: 0;
+    margin-top: 5px;
+  }
+
+  .mobileMaterialInfoRow {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    font-size: 12px;
+    line-height: 20px;
+  }
+
+  .mobileMaterialInfoRow span {
+    overflow-wrap: anywhere;
+    color: #7B8490;
+  }
+
+  .mobileMaterialInfoRow span:first-child {
+    max-width: 70px;
+  }
+
+  .mobileMaterialActions {
+    position: absolute;
+    top: 52px;
+    right: 19px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mobileMaterialActions button {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #E5F588;
+    cursor: pointer;
+  }
+
+  .mobileMaterialActions button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobileMaterialBadges {
+    position: absolute;
+    bottom: 12px;
+    left: 10px;
+    display: flex;
+    gap: 9px;
+  }
+
+  .mobileMaterialBadges span {
+    display: flex;
+    width: 89.5px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #111;
+    border-radius: 4.5px;
+    color: #111;
+    font-size: 12px;
+    line-height: 16px;
+    box-sizing: border-box;
+  }
+
+  .mobileEmptyState {
+    margin: 0;
+    color: #7b8490;
+    font-size: 13px;
   }
 }

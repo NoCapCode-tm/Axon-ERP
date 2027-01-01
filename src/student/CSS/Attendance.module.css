@@ -245,6 +245,10 @@
   width: 106px;
 }
 
+.chartFilters label:focus-within {
+  background: #E5F588;
+}
+
 .chartFilters select {
   width: 100%;
   padding: 0 16px 0 0;
@@ -256,6 +260,11 @@
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+}
+
+.chartFilters select option:hover,
+.chartFilters select option:checked {
+  background: #E5F588;
 }
 
 .chartFilters label > svg {
@@ -326,7 +335,7 @@
 }
 
 .downloadButton:hover {
-  background: #d9ed70;
+  background: #E5F588;
 }
 
 .paymentDone {
@@ -378,6 +387,73 @@
   .trendPanel {
     height: auto;
     min-height: 400px;
+  }
+}
+
+@media (min-width: 561px) and (max-width: 1024px) {
+  .calendarPanel {
+    height: 622px;
+    padding: 8px 10px 10px;
+    box-sizing: border-box;
+  }
+
+  .calendarPanel h2,
+  .lessonsPanel h2 {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .calendar {
+    height: 550px;
+    min-height: 0;
+    margin-top: 30px;
+  }
+
+  .calendarGrid {
+    justify-items: start;
+    gap: 0 6px;
+  }
+
+  .weekday {
+    justify-items: start;
+    padding-left: 2px;
+    font-size: 12px;
+  }
+
+  .calendarDay {
+    width: min(100%, 65.7143px);
+    aspect-ratio: 1.357;
+    justify-self: start;
+    font-size: 14px;
+  }
+
+  .legend {
+    justify-content: flex-start;
+    gap: 64px;
+    font-size: 11px;
+  }
+
+  .trendPanel {
+    height: 337px;
+    min-height: 337px;
+  }
+
+  .lessonsPanel h2 {
+    margin-bottom: 30px;
+  }
+
+  .lessonsPanel {
+    height: 338.5px;
+    min-height: 338.5px;
+    box-sizing: border-box;
+  }
+
+  .lessonsTable {
+    font-size: 14px;
+  }
+
+  .downloadButton {
+    font-size: 12px;
   }
 }
 

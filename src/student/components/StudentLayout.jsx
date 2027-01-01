@@ -18,13 +18,16 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
   const [activeAction, setActiveAction] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const isAssignmentsPage = contentMode === 'assignments';
+  const isTimetablePage = contentMode === 'timetable';
+  const isDashboardPage = contentMode === 'dashboard';
+  const isStudyMaterialPage = contentMode === 'study-material';
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
   const openNotifications = useCallback(() => setActiveAction('Notifications'), []);
 
   return (
     <StudentLayoutActionsContext.Provider value={{ openNotifications }}>
       <div
-        className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}`}
+        className={`${styles.app}${isAssignmentsPage ? ` ${styles.assignmentsApp}` : ''}${isTimetablePage ? ` ${styles.timetableApp}` : ''}${isDashboardPage ? ` ${styles.dashboardApp}` : ''}`}
       >
         <StudentSidebar open={sidebarOpen} onClose={closeSidebar} />
         <div className={styles.workspace}>
@@ -48,15 +51,15 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
             <div className={styles.mobileHeaderArtwork}>
               <svg
                 className={styles.mobileHeaderSvg}
-                width="384"
-                height="62"
-                viewBox="0 0 384 62"
+                width="382"
+                height="60"
+                viewBox="0 0 382 60"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 aria-hidden="true"
               >
-                <rect x="0.5" y="0.5" width="383" height="61" fill="white" />
-                <rect x="0.5" y="0.5" width="383" height="61" stroke="#F3F4F6" />
+                <rect x="0.5" y="0.5" width="381" height="59" fill="white" />
+                <rect x="0.5" y="0.5" width="381" height="59" stroke="#F3F4F6" />
                 <path d="M34 30H12C11.4477 30 11 30.4477 11 31C11 31.5523 11.4477 32 12 32H34C34.5523 32 35 31.5523 35 31C35 30.4477 34.5523 30 34 30Z" fill="#374957" />
                 <path d="M34 23H12C11.4477 23 11 23.4477 11 24C11 24.5523 11.4477 25 12 25H34C34.5523 25 35 24.5523 35 24C35 23.4477 34.5523 23 34 23Z" fill="#374957" />
                 <path d="M34 37H12C11.4477 37 11 37.4477 11 38C11 38.5523 11.4477 39 12 39H34C34.5523 39 35 38.5523 35 38C35 37.4477 34.5523 37 34 37Z" fill="#374957" />
@@ -107,6 +110,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
                 {accountActions.map(({ label, icon: Icon }) => (
                   <button
                     key={label}
+                    className={activeAction === label ? styles.mobileActionsMenuItemActive : undefined}
                     type="button"
                     role="menuitem"
                     onClick={() => {
@@ -142,7 +146,7 @@ function StudentLayout({ title, subtitle, headerActions, contentMode, children }
             </main>
           ) : (
             <main
-              className={`${styles.content}${contentMode === 'dashboard' ? ` ${styles.dashboardContent}` : ''}${isAssignmentsPage ? ` ${styles.assignmentsContent}` : ''}`}
+              className={`${styles.content}${contentMode === 'dashboard' ? ` ${styles.dashboardContent}` : ''}${isAssignmentsPage ? ` ${styles.assignmentsContent}` : ''}${isStudyMaterialPage ? ` ${styles.studyMaterialContent}` : ''}`}
               aria-label={`${title} content`}
             >
               {children}
